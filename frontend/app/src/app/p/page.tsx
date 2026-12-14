@@ -3,6 +3,7 @@
 import { api, ApiClientError } from "@/api/client";
 import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
+import { NewSessionForm } from "@/features/studio-session/new-session-dialog";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -10,7 +11,7 @@ import { useEffect } from "react";
 
 /**
  * 工作台入口：自动进入本工作区最近一条会话详情；
- * 未登录 → /login；空列表 → 空白页 + 返回。
+ * 未登录 → /login；空列表 → 内联新会话表单。
  */
 export default function WorkbenchEntryPage() {
   const router = useRouter();
@@ -46,6 +47,19 @@ export default function WorkbenchEntryPage() {
     }
   }, [me.isError, me.isSuccess, me.error, projects.isSuccess, projects.data, router]);
 
+  if (empty) {
+    return (
+      <AppShell>
+        <div className="mx-auto w-full max-w-xl py-6 md:py-10">
+          <NewSessionForm
+            dismissLabel="返回"
+            onDismiss={() => router.push("/")}
+          />
+        </div>
+      </AppShell>
+    );
+  }
+
   return (
     <AppShell>
       <div className="mx-auto flex max-w-md flex-col items-center gap-4 py-20 text-center">
@@ -68,10 +82,6 @@ export default function WorkbenchEntryPage() {
               <Link href="/login?next=/p">去登录</Link>
             </Button>
           </>
-        ) : empty ? (
-          <Button asChild variant="ghost">
-            <Link href="/">返回</Link>
-          </Button>
         ) : (
           <>
             <span
