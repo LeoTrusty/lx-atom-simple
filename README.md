@@ -44,6 +44,10 @@ pnpm dev:app
 内测邮件默认 `MAIL_DRIVER=stub`。无模型 key 时 Worker 写 stub ≥2 页 html。  
 构建队列走 **BullMQ**；任务进度 SSE 经 **Redis Stream**（`XADD` / `XREAD`）跨 API↔Worker 扇出，对齐 Perplexica「入队 → Worker → Stream → SSE」。
 
+## 部署（Docker）
+
+单机 Docker（另一台机器 / Nginx 前）见 [`docker/README.md`](docker/README.md) 与根目录 `docker-compose.deploy.yml`。
+
 ## 状态
 
 `v1-publish-live` 主路径已接线（auth / studio / build queue / publish / hosting）；验收走 `.lx` → `lx-verify`，未宣称 built。

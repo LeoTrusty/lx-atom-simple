@@ -1,0 +1,144 @@
+# 单机 Docker 部署（API + Worker + App + Postgres + Redis）。
+# Nginx 反代另做；默认只把端口绑到 127.0.0.1。
+#
+#   cp docker/deploy.env.example docker/deploy.env   # 再改密钥 / origin / API 公网地址
+#   docker compose -f docker-compose.deploy.yml --env-file docker/deploy.env up -d --build
+
+name: atoms-deploy
+
+services:
+  postgres:
+    image: postgres:16.6-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-atoms}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-atoms}
+    volumes:
+      - atoms_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-atoms} -d ${POSTGRES_DB:-atoms}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks: [atoms]
+
+  redis:
+    image: redis:7.4.2-alpine
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes:
+      - atoms_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [atoms]
+
+  api:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.backend
+    image: atoms-backend:${IMAGE_TAG:-local}
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      RUN_MIGRATIONS: "true"
+      DATABASE_URL: postgresql://${POSTGRES_USER:-atoms}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-atoms}?schema=public
+      REDIS_URL: redis://redis:6379
+      PORT: 4000
+      COOKIE_SECRET: ${COOKIE_SECRET:?set COOKIE_SECRET}
+      APP_ORIGIN: ${APP_ORIGIN:?set APP_ORIGIN}
+      PREVIEW_ORIGIN: ${PREVIEW_ORIGIN:-http://127.0.0.1:5173}
+      SITES_HOST_SUFFIX: ${SITES_HOST_SUFFIX:-sites.localhost}
+      BLOB_ENDPOINT: file:/data/blob
+      BLOB_BUCKET: ${BLOB_BUCKET:-atoms-sites}
+      MAIL_DRIVER: ${MAIL_DRIVER:-stub}
+      MODEL_PROVIDER: ${MODEL_PROVIDER:-deepseek}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    volumes:
+      - atoms_blob_data:/data/blob
+    ports:
+      - "${API_BIND:-127.0.0.1:4000}:4000"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:4000/v1/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    networks: [atoms]
+
+  worker:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.backend
+    image: atoms-backend:${IMAGE_TAG:-local}
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      RUN_MIGRATIONS: "false"
+      ATOMS_ROLE: worker
+      DATABASE_URL: postgresql://${POSTGRES_USER:-atoms}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-atoms}?schema=public
+      REDIS_URL: redis://redis:6379
+      PORT: 4000
+      COOKIE_SECRET: ${COOKIE_SECRET:?set COOKIE_SECRET}
+      APP_ORIGIN: ${APP_ORIGIN:?set APP_ORIGIN}
+      PREVIEW_ORIGIN: ${PREVIEW_ORIGIN:-http://127.0.0.1:5173}
+      SITES_HOST_SUFFIX: ${SITES_HOST_SUFFIX:-sites.localhost}
+      BLOB_ENDPOINT: file:/data/blob
+      BLOB_BUCKET: ${BLOB_BUCKET:-atoms-sites}
+      MAIL_DRIVER: ${MAIL_DRIVER:-stub}
+      MODEL_PROVIDER: ${MODEL_PROVIDER:-deepseek}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    volumes:
+      - atoms_blob_data:/data/blob
+    command: ["node", "dist/worker.js"]
+    networks: [atoms]
+
+  app:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.app
+      args:
+        NEXT_PUBLIC_API_BASE: ${NEXT_PUBLIC_API_BASE:?set NEXT_PUBLIC_API_BASE}
+        NEXT_PUBLIC_PREVIEW_ORIGIN: ${NEXT_PUBLIC_PREVIEW_ORIGIN:-http://127.0.0.1:5173}
+    image: atoms-app:${IMAGE_TAG:-local}
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      HOSTNAME: 0.0.0.0
+    ports:
+      - "${APP_BIND:-127.0.0.1:3000}:3000"
+    networks: [atoms]
+
+volumes:
+  atoms_pg_data:
+  atoms_redis_data:
+  atoms_blob_data:
+
+networks:
+  atoms:
+    driver: bridge

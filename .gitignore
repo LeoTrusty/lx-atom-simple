@@ -2,7 +2,8 @@
 node_modules
 .pnpm-store
 dist
-build
+# 构建产物目录；勿用裸 `build`（会误伤 backend/src/modules/build）
+/build
 .next
 .turbo
 coverage
@@ -10,6 +11,7 @@ coverage
 .env
 .env.*
 !.env.example
+docker/deploy.env
 .prisma
 backend/prisma/*.db
 backend/prisma/*.db-journal
