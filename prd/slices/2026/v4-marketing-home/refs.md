@@ -1,8 +1,23 @@
 # refs — v4
 
+不贴全文。B 层只点名路径 + 键。
+
+## alignment（B）
+
+| 路径 | 键 / 用法 |
+|------|-----------|
+| `prd/alignment/pages/pages.md` | `/`、`/about` → `/home`、`/login`；创作入口键 = `/home` |
+| `prd/alignment/seo/meta.md` | `/` `/about` index；工作台 noindex |
+| `prd/alignment/glossary/terms.md` | 公开访客 vs Studio |
+| `prd/alignment/analytics/events.md` | `marketing_hero_submit`、`marketing_arrive_home` |
+| `prd/alignment/analytics/funnels.md` | **F1** 营销进门（H-M1） |
+| `prd/alignment/display/formats.md` | 作品预览卡不得暗示已发布到访客生产域 |
+
+## drafts / 其他
+
 | 路径 | 本期怎么用 |
 |------|------------|
-| `prd/drafts/ui/01-home-content-and-links.md` | 首页 IA / 跳转主输入 |
+| `prd/drafts/ui/01-home-content-and-links.md` | 首页 IA / 跳转主输入（对标；落地以 alignment pages 为准） |
 | `prd/drafts/ui/02-about-content-and-links.md` | About 备查；本期薄做 |
 | `prd/drafts/ui/README.md` | UI 草稿目录 |
 | https://ui.shadcn.com/blocks | **Adopt：营销区块拼装来源** |

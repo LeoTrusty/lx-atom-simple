@@ -1,5 +1,20 @@
 # refs — v3
 
+不贴全文。B 层只点名路径 + 键。
+
+## alignment（B）
+
+| 路径 | 键 / 用法 |
+|------|-----------|
+| `prd/alignment/glossary/terms.md` | Secrets、Credits、Kill；点选/Design |
+| `prd/alignment/pages/pages.md` | `/settings/secrets`；Studio `design=1` |
+| `prd/alignment/display/formats.md` | 额度只显示剩余/可否构建，不编造单价 |
+| `prd/alignment/access/matrix.md` | Owner 管密钥与充值入口；粘贴拦截对所有人 |
+| `prd/alignment/analytics/events.md` | `secret_paste_blocked`、`credits_deny_build` |
+| `prd/alignment/compliance/policies.md` | 密钥分 Test/Production；欠费不停已发布站；删除不可撤销 |
+
+## drafts / 其他
+
 | 路径 | 本期怎么用 |
 |------|------------|
 | `prd/slices/2026/v1-publish-live/` | 前置 |

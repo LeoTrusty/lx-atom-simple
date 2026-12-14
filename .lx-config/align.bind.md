@@ -13,9 +13,9 @@
 - root: ${project_root}/prd
 
 ## topics
-# - pages:
-#     claim: ${prd_root}/alignment/pages/pages.md
-#     evidence_roles: [frontend, backend]
+- pages:
+    claim: ${prd_root}/alignment/pages/pages.md
+    evidence_roles: [frontend, backend]
 
 ## writeback
 - allowed: ${prd_root}/alignment/**
