@@ -20,5 +20,6 @@
 ## writeback
 - allowed: ${prd_root}/alignment/**
 - allowed: ${prd_root}/slices/2026/v1-publish-live/design/*.aligned.md
+- allowed: ${prd_root}/slices/2026/v4-marketing-home/design/*.aligned.md
 - require_confirm: true
 - changelog: never_auto

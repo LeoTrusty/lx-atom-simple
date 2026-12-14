@@ -1,6 +1,11 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+@theme {
+  --color-background: #f6f3ee;
+  --color-foreground: #1c1917;
+  --font-family-sans: var(--font-sans), system-ui, sans-serif;
+  --font-family-display: var(--font-display), Georgia, serif;
+}
 
 :root {
   --background: #f6f3ee;
