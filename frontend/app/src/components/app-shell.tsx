@@ -1,5 +1,6 @@
 "use client";
 
+import { AccountMenu } from "@/features/auth/account-menu";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
@@ -8,7 +9,7 @@ export function AppShell({
   width = "constrained",
 }: {
   children: React.ReactNode;
-  /** Studio 用 fluid 破 max-w-6xl；/home 等保持 constrained */
+  /** Studio 用 fluid 破 max-w-6xl；工作台中转等保持 constrained */
   width?: "constrained" | "fluid";
 }) {
   return (
@@ -25,7 +26,12 @@ export function AppShell({
             工作台
           </Link>
         </div>
-        <div className="text-sm text-stone-500">内测工作区</div>
+        <div className="flex items-center gap-3">
+          <span className="hidden text-sm text-stone-500 sm:inline">
+            内测工作区
+          </span>
+          <AccountMenu loggedOut="login" />
+        </div>
       </header>
       <div
         className={cn(

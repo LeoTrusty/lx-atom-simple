@@ -7,7 +7,7 @@
 | 事件名 | 触发时机 | 关键属性 | 所属漏斗 / 备注 |
 |--------|----------|----------|-----------------|
 | `marketing_hero_submit` | 品牌首页 Hero **非空**提交 | `len`（字符长度桶即可） | H-M1 · `funnels.md` 营销进门；已有 CustomEvent |
-| `marketing_arrive_home` | 访客到达工作台 `/home`（同会话从营销进入的近似） | — | H-M1 outcome 近似；已有 CustomEvent |
+| `marketing_arrive_home` | 访客到达 Studio `/p/{projectId}`（同会话从营销进入的近似；事件名历史遗留，非 `/home`） | — | H-M1 outcome 近似；已有 CustomEvent |
 | `generate_submitted` | 用户提交生成且通过前端校验、请求发出 | `project_id` 可哈希；勿带 brief | H1 · 生成→预览 |
 | `generate_preview_ready` | 首次（或本次）预览对用户可点击就绪 | `task_kind=generate` | H1 |
 | `iterate_visible_change` | 迭代完成后预览相对改前可区分 | `task_kind=iterate` | H1 有效迭代 |

@@ -6,11 +6,11 @@
 
 | 项 | 内容 |
 |----|------|
-| 漏斗名 | 品牌首页 → 工作台 |
-| 台阶顺序 | 到达 `/` → Hero 非空提交 → 到达 `/home`（可再分：已登录直接创作 / 未登录经 `/login`） |
-| 对应事件 | `marketing_hero_submit` → `marketing_arrive_home` |
-| 成功定义 | 同会话内从营销发生进工作台意图（阈值见 v4 H-M1） |
-| 流失定义 | 仅浏览首页无提交；或提交后未到达 `/home`（死链/假成功计护栏） |
+| 漏斗名 | 品牌首页 → Studio |
+| 台阶顺序 | 到达 `/` → Hero 非空提交 → 到达 `/p/{projectId}`（可再分：已登录直达 / 未登录经 `/login`） |
+| 对应事件 | `marketing_hero_submit` → `marketing_arrive_home`（语义：到达 Studio，见 `events.md`） |
+| 成功定义 | 同会话内从营销发生进 Studio 意图（频率见 v4 H-M1） |
+| 流失定义 | 仅浏览首页无提交；或提交后未到达 `/p/{id}`（死链/假成功计护栏） |
 
 ## F2 · 首次发布（H1）
 

@@ -31,7 +31,7 @@ export default function AboutPage() {
             返回首页
           </Link>
           {" · "}
-          <Link href="/home" className="underline-offset-2 hover:underline">
+          <Link href="/p" className="underline-offset-2 hover:underline">
             进入工作台
           </Link>
         </p>

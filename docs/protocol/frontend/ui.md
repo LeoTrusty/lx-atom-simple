@@ -47,7 +47,7 @@
 | 壳 | 路径 | 用于 |
 |----|------|------|
 | `MarketingLayout` | `features/marketing/marketing-layout.tsx` | `/`、`/about`：极简顶栏（Logo · 关于 · 工作台 · 登录）+ 页脚 |
-| `AppShell` | `components/app-shell.tsx` | `/home` 等创作面：顶栏 Logo · 工作台 + 内容 `max-w-6xl` |
+| `AppShell` | `components/app-shell.tsx` | `/p` 中转等：顶栏 Logo · 工作台 + 内容 `max-w-6xl`；Studio 用 `fluid` |
 
 规则：
 

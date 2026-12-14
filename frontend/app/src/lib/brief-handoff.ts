@@ -1,4 +1,4 @@
-/** Brief handoff between marketing Hero and `/home` create page. */
+/** Brief handoff between marketing Hero and post-login create resume. */
 
 export const BRIEF_STORAGE_KEY = "atoms.briefDraft";
 const MAX_CHARS = 32_000;
