@@ -16,8 +16,23 @@ import { CurrentUser } from './current-user.decorator';
 import { SessionGuard } from './session.guard';
 import { SESSION_COOKIE, type SessionUser } from './session';
 
-function originOf(url: string): string {
-  return new URL(url).origin;
+/** SameSite "site" key: scheme + hostname (port ignored). */
+function siteKey(url: string): string {
+  const u = new URL(url);
+  return `${u.protocol}//${u.hostname}`;
+}
+
+function sessionCookieAttrs(appOriginUrl: string, apiBaseUrl: string) {
+  const app = new URL(appOriginUrl);
+  const api = new URL(apiBaseUrl);
+  // Different hosts (e.g. two tunnels) → cross-site; same host different ports → same-site.
+  const crossSite = siteKey(appOriginUrl) !== siteKey(apiBaseUrl);
+  const https =
+    app.protocol === 'https:' || api.protocol === 'https:';
+  // SameSite=None requires Secure; only use that when HTTPS is actually in play.
+  const sameSite = crossSite && https ? ('none' as const) : ('lax' as const);
+  const secure = https;
+  return { sameSite, secure };
 }
 
 @Controller()
@@ -26,6 +41,13 @@ export class AuthController {
     private readonly auth: AuthService,
     private readonly config: ConfigService<Env, true>,
   ) {}
+
+  private cookieAttrs() {
+    return sessionCookieAttrs(
+      this.config.get('APP_ORIGIN', { infer: true }),
+      this.config.get('PUBLIC_API_BASE', { infer: true }),
+    );
+  }
 
   @Post('auth/magic-link')
   magicLink(@Body() body: { email?: string }) {
@@ -42,18 +64,11 @@ export class AuthController {
     @Res({ passthrough: true }) res: Response,
   ) {
     const out = await this.auth.consumeMagicLink(body.token ?? '');
-    const appOrigin = originOf(this.config.get('APP_ORIGIN', { infer: true }));
-    const apiOrigin = originOf(
-      this.config.get('PUBLIC_API_BASE', { infer: true }),
-    );
-    const crossSite = appOrigin !== apiOrigin;
+    const { sameSite, secure } = this.cookieAttrs();
     res.cookie(SESSION_COOKIE, out.sessionId, {
       httpOnly: true,
-      // App ↔ API on different hosts (e.g. two tunnels) needs None+Secure.
-      sameSite: crossSite ? 'none' : 'lax',
-      secure:
-        crossSite ||
-        this.config.get('NODE_ENV', { infer: true }) === 'production',
+      sameSite,
+      secure,
       path: '/',
       maxAge: 30 * 24 * 60 * 60 * 1000,
     });
@@ -68,17 +83,11 @@ export class AuthController {
     @Res({ passthrough: true }) res: Response,
   ) {
     await this.auth.logout(req.cookies?.[SESSION_COOKIE]);
-    const appOrigin = originOf(this.config.get('APP_ORIGIN', { infer: true }));
-    const apiOrigin = originOf(
-      this.config.get('PUBLIC_API_BASE', { infer: true }),
-    );
-    const crossSite = appOrigin !== apiOrigin;
+    const { sameSite, secure } = this.cookieAttrs();
     res.clearCookie(SESSION_COOKIE, {
       path: '/',
-      sameSite: crossSite ? 'none' : 'lax',
-      secure:
-        crossSite ||
-        this.config.get('NODE_ENV', { infer: true }) === 'production',
+      sameSite,
+      secure,
     });
   }
 
