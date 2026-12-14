@@ -60,12 +60,30 @@ export function StudioPreview(props: {
     <section className="flex h-full min-h-0 flex-col rounded-xl border border-stone-200 bg-stone-100/80">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 px-3 py-2 text-xs text-stone-500">
         <div className="flex flex-wrap items-center gap-2">
-          <span>
-            预览（非已发布）
-            {props.liveStatus === "public"
-              ? ` · live ${props.publicUrl ?? ""}`
-              : " · 未上线"}
-            {props.hasUnpublishedChanges ? " · 有未上线更改" : ""}
+          <span className="inline-flex min-w-0 flex-wrap items-center gap-x-1">
+            <span>预览（非已发布）</span>
+            {props.liveStatus === "public" ? (
+              <>
+                <span aria-hidden>·</span>
+                <span>live</span>
+                {props.publicUrl ? (
+                  <a
+                    href={props.publicUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="max-w-[min(100%,28rem)] truncate font-medium text-teal-900 underline-offset-2 hover:underline"
+                    title={props.publicUrl}
+                  >
+                    {props.publicUrl}
+                  </a>
+                ) : null}
+              </>
+            ) : (
+              <span>· 未上线</span>
+            )}
+            {props.hasUnpublishedChanges ? (
+              <span>· 有未上线更改</span>
+            ) : null}
           </span>
           <div className="flex rounded-md border border-stone-300 bg-white/80 p-0.5">
             <button
