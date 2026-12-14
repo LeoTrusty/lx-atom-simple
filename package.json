@@ -1,0 +1,19 @@
+{
+  "name": "atoms-demo",
+  "private": true,
+  "packageManager": "pnpm@11.28.5",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev:redis": "docker compose up -d redis",
+    "dev:minio": "docker compose up -d minio",
+    "dev:app": "pnpm --filter @atoms/app dev",
+    "dev:preview": "pnpm --filter @atoms/preview dev",
+    "dev:backend": "pnpm --filter @atoms/backend start:dev",
+    "dev:worker": "pnpm --filter @atoms/backend start:worker",
+    "build": "pnpm --filter @atoms/shared build && pnpm --filter @atoms/agent build && pnpm -r --filter=@atoms/app --filter=@atoms/preview --filter=@atoms/backend run build",
+    "build:packages": "pnpm --filter @atoms/shared build && pnpm --filter @atoms/agent build",
+    "lint": "pnpm -r --filter=@atoms/* run lint"
+  }
+}

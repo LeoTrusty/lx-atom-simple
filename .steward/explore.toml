@@ -1,0 +1,15 @@
+# Project explore config — created by resolve/init ensure when missing.
+# Edit freely; ensure never overwrites an existing file.
+# Keys are compatibility promises. See references/config-min.md.
+
+local_articles_md = ".steward/explore/local-articles.md"
+local_repos_md = ".steward/explore/local-repos.md"
+network_seeds_md = ".steward/explore/network-seeds.md"
+output_root = ".steward/explore/out"
+skip_channels = []
+max_candidates = 12
+
+# Network — optional; shipped default is webbridge_then_direct + kimi-webbridge.
+# Do NOT add webbridge_base — companion discovers its daemon.
+# network_fetch_mode = "direct_only"
+# network_fetch_talk = "file:.steward/explore/network-fetch-talk.md"

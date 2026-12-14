@@ -1,0 +1,19 @@
+# Keys are compatibility promises. protocol_roots = candidate zones; path ≠ promote.
+standing_paths = ["AGENTS.md"]
+protocol_roots = ["docs/protocol"]
+review_root = "docs/review"
+artifact_root = "docs/design"
+generated_root = "docs/generated"
+unmanaged_globs = [
+  "**/notes/**",
+  "**/distill/**",
+  "**/CHAT*",
+  "prd/**",
+]
+read_map_path = "docs/protocol/READ-MAP.md"
+budget_profile = "default"
+promote_requires_human = true
+
+[index]
+map = "docs/MAP.md"
+status = "STATUS.md"

@@ -1,0 +1,224 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum MembershipRole {
+  owner
+  editor
+  viewer
+}
+
+enum TaskStatus {
+  idle
+  running
+  stopping
+  succeeded
+  failed
+  rejected
+}
+
+enum TaskKind {
+  generate
+  iterate
+}
+
+enum PreviewStatus {
+  none
+  ready
+  failed
+}
+
+enum LiveStatus {
+  never
+  public
+  unpublished
+}
+
+enum JobType {
+  build
+  publish
+}
+
+enum JobStatus {
+  queued
+  running
+  succeeded
+  failed
+  dead
+}
+
+enum PublishIntent {
+  publish
+  update
+  unpublish
+}
+
+model User {
+  id        String    @id
+  email     String    @unique
+  createdAt DateTime  @default(now()) @map("created_at")
+  sessions  Session[]
+  memberships Membership[]
+
+  @@map("users")
+}
+
+model MagicLinkToken {
+  id        String    @id
+  tokenHash String    @unique @map("token_hash")
+  userEmail String    @map("user_email")
+  exp       DateTime
+  usedAt    DateTime? @map("used_at")
+
+  @@map("magic_link_tokens")
+}
+
+model Session {
+  id         String   @id
+  userId     String   @map("user_id")
+  user       User     @relation(fields: [userId], references: [id])
+  exp        DateTime
+  csrfSecret String   @map("csrf_secret")
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+model Workspace {
+  id          String       @id
+  name        String
+  memberships Membership[]
+  projects    Project[]
+
+  @@map("workspaces")
+}
+
+model Membership {
+  workspaceId String         @map("workspace_id")
+  userId      String         @map("user_id")
+  role        MembershipRole
+  workspace   Workspace      @relation(fields: [workspaceId], references: [id])
+  user        User           @relation(fields: [userId], references: [id])
+
+  @@id([workspaceId, userId])
+  @@map("memberships")
+}
+
+model Project {
+  id                 String        @id
+  workspaceId        String        @map("workspace_id")
+  workspace          Workspace     @relation(fields: [workspaceId], references: [id])
+  name               String
+  kind               String        @default("web")
+  briefText          String?       @map("brief_text")
+  clarifyCount       Int           @default(0) @map("clarify_count")
+  liveSlug           String        @unique @map("live_slug")
+  previewRevisionId  String?       @map("preview_revision_id")
+  liveRevisionId     String?       @map("live_revision_id")
+  liveStatus         LiveStatus    @default(never) @map("live_status")
+  updatedAt          DateTime      @updatedAt @map("updated_at")
+  tasks              Task[]
+  messages           Message[]
+  revisions          Revision[]
+  publishJobs        PublishJob[]
+
+  @@index([workspaceId, updatedAt])
+  @@map("projects")
+}
+
+model Task {
+  id              String     @id
+  projectId       String     @map("project_id")
+  project         Project    @relation(fields: [projectId], references: [id])
+  kind            TaskKind
+  status          TaskStatus
+  clientRequestId String     @map("client_request_id")
+  /// Non-null only while status in (running, stopping); unique ⇒ ≤1 active build per project.
+  activeSlot      String?    @unique @map("active_slot")
+  startedAt       DateTime?  @map("started_at")
+  endedAt         DateTime?  @map("ended_at")
+  errorCode       String?    @map("error_code")
+  agentRunId      String?    @map("agent_run_id")
+  briefOrMessage  String?    @map("brief_or_message")
+
+  @@unique([projectId, clientRequestId])
+  @@index([projectId, status])
+  @@map("tasks")
+}
+
+model Message {
+  id        String   @id
+  projectId String   @map("project_id")
+  project   Project  @relation(fields: [projectId], references: [id])
+  role      String
+  body      String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([projectId, createdAt, id])
+  @@map("messages")
+}
+
+model Revision {
+  id         String   @id
+  projectId  String   @map("project_id")
+  project    Project  @relation(fields: [projectId], references: [id])
+  taskId     String   @map("task_id")
+  blobPrefix String   @map("blob_prefix")
+  pageCount  Int      @map("page_count")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([projectId])
+  @@map("revisions")
+}
+
+model PublishJob {
+  id              String        @id
+  projectId       String        @map("project_id")
+  project         Project       @relation(fields: [projectId], references: [id])
+  intent          PublishIntent
+  idempotencyKey  String        @map("idempotency_key")
+  status          JobStatus
+  fromRevision    String?       @map("from_revision")
+  error           String?
+
+  @@unique([projectId, idempotencyKey])
+  @@map("publish_jobs")
+}
+
+model Job {
+  id          String    @id
+  type        JobType
+  payload     Json
+  status      JobStatus @default(queued)
+  runAt       DateTime  @default(now()) @map("run_at")
+  lockedUntil DateTime? @map("locked_until")
+  attempts    Int       @default(0)
+
+  @@index([status, runAt])
+  @@map("jobs")
+}
+
+model PlatformLimits {
+  id             Int     @id @default(1)
+  inflightBuilds Int     @default(20) @map("inflight_builds")
+  killGenerate   Boolean @default(false) @map("kill_generate")
+  killPublish    Boolean @default(false) @map("kill_publish")
+
+  @@map("platform_limits")
+}
+
+model IdempotencyKey {
+  key          String   @id
+  userId       String   @map("user_id")
+  responseHash String   @map("response_hash")
+  responseBody Json     @map("response_body")
+  exp          DateTime
+
+  @@index([userId])
+  @@map("idempotency_keys")
+}

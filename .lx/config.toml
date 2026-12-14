@@ -1,0 +1,8 @@
+[iteration]
+current = "2026.12.1"
+root = "iter"
+# Weak id check. Use [.] not \\. — naive config reader does not TOML-unescape.
+pattern = "^[0-9]{4}[.][0-9]{1,2}[.][0-9]+$"
+
+[change]
+pattern = "^[a-z0-9][a-z0-9._-]{0,63}$"

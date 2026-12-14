@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>预览站 · 首页</title>
+    <link rel="stylesheet" href="/src/styles/site.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/">Atoms Preview</a>
+      <nav>
+        <a href="/">首页</a>
+        <a href="/about/">关于</a>
+      </nav>
+    </header>
+    <main class="site-main">
+      <h1>给谁 · 做什么</h1>
+      <p class="lead">这是生成站模板骨架（≥2 页）。Agent 会按 brief 重写内容。</p>
+      <p><a class="cta" href="/about/">下一步：了解更多</a></p>
+      <form class="demo-form" data-no-save>
+        <label>
+          留言
+          <textarea name="message" rows="3" placeholder="本期不保存提交"></textarea>
+        </label>
+        <button type="submit">发送（演示）</button>
+        <p class="form-note" hidden>本期不保存表单提交。</p>
+      </form>
+    </main>
+    <script type="module" src="/src/scripts/form-notice.ts"></script>
+  </body>
+</html>
