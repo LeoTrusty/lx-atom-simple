@@ -10,7 +10,7 @@ import { useEffect } from "react";
 
 /**
  * 工作台入口：自动进入本工作区最近一条会话详情；
- * 未登录 → /login；空列表 → 回首页创作。
+ * 未登录 → /login；空列表 → 空白页 + 返回。
  */
 export default function WorkbenchEntryPage() {
   const router = useRouter();
@@ -29,6 +29,8 @@ export default function WorkbenchEntryPage() {
 
   const loading =
     me.isLoading || (me.isSuccess && (projects.isLoading || projects.isFetching));
+  const empty =
+    me.isSuccess && projects.isSuccess && projects.data.items.length === 0;
 
   useEffect(() => {
     if (me.isError) {
@@ -41,9 +43,7 @@ export default function WorkbenchEntryPage() {
     const first = projects.data.items[0];
     if (first) {
       router.replace(`/p/${first.id}`);
-      return;
     }
-    router.replace("/#create");
   }, [me.isError, me.isSuccess, me.error, projects.isSuccess, projects.data, router]);
 
   return (
@@ -68,6 +68,10 @@ export default function WorkbenchEntryPage() {
               <Link href="/login?next=/p">去登录</Link>
             </Button>
           </>
+        ) : empty ? (
+          <Button asChild variant="ghost">
+            <Link href="/">返回</Link>
+          </Button>
         ) : (
           <>
             <span
