@@ -31,7 +31,7 @@ export const useStudioUiStore = create<StudioUiState>((set) => ({
   previewViewport: "desktop",
   gatePhase: "idle",
   chatStickyBottom: true,
-  sessionRailCollapsed: false,
+  sessionRailCollapsed: true,
   setComposerDraft: (composerDraft) => set({ composerDraft }),
   setBriefDraft: (briefDraft) => set({ briefDraft }),
   setPreviewViewport: (previewViewport) => set({ previewViewport }),

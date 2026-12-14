@@ -253,7 +253,7 @@ function StudioInner() {
             id="studio-session"
             collapsible
             collapsedSize={4}
-            defaultSize={18}
+            defaultSize={4}
             minSize={14}
             maxSize={28}
             onCollapse={() => setSessionRailCollapsed(true)}
@@ -263,11 +263,11 @@ function StudioInner() {
             <div className="h-full min-h-0 pr-1">{sessionPane}</div>
           </ResizablePanel>
           <ResizableHandle withHandle={!sessionRailCollapsed} />
-          <ResizablePanel defaultSize={34} minSize={24}>
+          <ResizablePanel defaultSize={38} minSize={24}>
             <div className="h-full min-h-0 px-1">{chatPane}</div>
           </ResizablePanel>
           <ResizableHandle withHandle />
-          <ResizablePanel defaultSize={48} minSize={28}>
+          <ResizablePanel defaultSize={58} minSize={28}>
             <div className="h-full min-h-0 pl-1">{previewPane}</div>
           </ResizablePanel>
         </ResizablePanelGroup>
