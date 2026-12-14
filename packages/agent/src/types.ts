@@ -13,6 +13,11 @@ export interface ImplementerInput {
   briefOrMessage: string;
   /** Project-level TypeUI design skill id; null/unknown → clean. */
   designSkillId?: string | null;
+  /**
+   * Closed-enum site + assistant reply locale (see locale/catalog).
+   * null/unknown → zh. Prefer host-inferred or user-chosen id; do not pass free text.
+   */
+  siteLocale?: string | null;
   provider: ModelProvider;
   keys?: ModelKeys;
   /** Optional fan-out while the agent runs (token / tool progress). */

@@ -52,17 +52,22 @@ export class BuildRunnerService {
     const { taskId, projectId } = payload;
     const task = await this.prisma.task.findUnique({ where: { id: taskId } });
     if (!task || task.status === 'stopping') {
-      await this.failTask(taskId, 'stopped');
+      await this.failTask(taskId, 'stopped', { projectId });
       return;
     }
 
     const taskRoot = path.join(os.tmpdir(), 'atoms-tasks', taskId);
     await mkdir(taskRoot, { recursive: true });
 
-    this.bus.publish(taskId, {
-      kind: 'text-delta',
-      text: '开始构建预览…\n',
-    });
+    /** Model / stub text that becomes the persisted assistant message. */
+    const transcript: string[] = [];
+    const emitText = (text: string, opts?: { persist?: boolean }) => {
+      this.bus.publish(taskId, { kind: 'text-delta', text });
+      if (opts?.persist !== false) transcript.push(text);
+    };
+
+    // Host progress only — not part of chat transcript.
+    emitText('开始构建预览…\n', { persist: false });
 
     try {
       const project = await this.prisma.project.findUnique({
@@ -100,6 +105,9 @@ export class BuildRunnerService {
           name: 'write_file',
           detail: 'stub index.html + about/index.html',
         });
+        emitText(
+          '未配置模型 API key，已写入演示静态站（index + about）。配置密钥后将由实现者根据 brief 生成站点。\n',
+        );
       } else {
         const briefOrMessage =
           payload.kind === 'iterate'
@@ -116,11 +124,12 @@ export class BuildRunnerService {
           taskRoot,
           briefOrMessage,
           designSkillId: project?.designSkillId,
+          siteLocale: project?.siteLocale,
           provider,
           keys: { deepseekApiKey, geminiApiKey },
           onEvent: (ev) => {
             if (ev.kind === 'text-delta') {
-              this.bus.publish(taskId, { kind: 'text-delta', text: ev.text });
+              emitText(ev.text);
             } else if (ev.kind === 'tool') {
               this.bus.publish(taskId, {
                 kind: 'tool',
@@ -128,12 +137,18 @@ export class BuildRunnerService {
                 detail: ev.detail,
               });
             } else if (ev.kind === 'plan') {
+              // Live UI uses the plan event; transcript keeps it for refresh.
               this.bus.publish(taskId, { kind: 'plan', text: ev.text });
+              const plan = ev.text.trim();
+              if (plan) transcript.push(`\n**计划：** ${plan}\n`);
             }
           },
         });
         if (!result.ok) {
-          await this.failTask(taskId, result.error ?? 'agent_failed');
+          await this.failTask(taskId, result.error ?? 'agent_failed', {
+            projectId,
+            transcript,
+          });
           return;
         }
         await this.prisma.task.update({
@@ -146,7 +161,7 @@ export class BuildRunnerService {
         where: { id: taskId },
       });
       if (refreshed?.status === 'stopping') {
-        await this.failTask(taskId, 'stopped');
+        await this.failTask(taskId, 'stopped', { projectId, transcript });
         return;
       }
 
@@ -159,11 +174,20 @@ export class BuildRunnerService {
         revisionId,
       });
       if (!receipt.ok || !receipt.blobPrefix) {
-        await this.failTask(taskId, receipt.reason ?? 'receipt_failed');
+        await this.failTask(taskId, receipt.reason ?? 'receipt_failed', {
+          projectId,
+          transcript,
+        });
         return;
       }
 
       await this.uploadTree(taskRoot, receipt.blobPrefix);
+
+      const assistantBody = finalizeAssistantBody(transcript, {
+        receiptPageCount: receipt.pageCount,
+      });
+      const receiptNote = `\n宿主验收：预览已提交（${receipt.pageCount} 页）。尚未发布到公网。\n`;
+      emitText(receiptNote, { persist: false });
 
       await this.prisma.$transaction(async (tx) => {
         await tx.revision.create({
@@ -192,38 +216,53 @@ export class BuildRunnerService {
             id: newId(),
             projectId,
             role: 'assistant',
-            body: `预览就绪（${receipt.pageCount} 页）。尚未发布到公网。`,
+            body: assistantBody,
           },
         });
       });
 
-      this.bus.publish(taskId, {
-        kind: 'text-delta',
-        text: `\n预览就绪（${receipt.pageCount} 页）。\n`,
-      });
       this.bus.publish(taskId, { kind: 'status', status: 'succeeded' });
     } catch (err) {
       this.log.error(err);
       await this.failTask(
         taskId,
         err instanceof Error ? err.message : String(err),
+        { projectId, transcript },
       );
     } finally {
       await rm(taskRoot, { recursive: true, force: true }).catch(() => undefined);
     }
   }
 
-  private async failTask(taskId: string, reason: string) {
+  private async failTask(
+    taskId: string,
+    reason: string,
+    opts?: { projectId?: string; transcript?: string[] },
+  ) {
     const task = await this.prisma.task.findUnique({ where: { id: taskId } });
     if (!task) return;
-    await this.prisma.task.update({
-      where: { id: taskId },
-      data: {
-        status: 'failed',
-        activeSlot: null,
-        endedAt: new Date(),
-        errorCode: reason.slice(0, 120),
-      },
+    const projectId = opts?.projectId ?? task.projectId;
+    const body = finalizeAssistantBody(opts?.transcript ?? [], {
+      error: reason,
+    });
+    await this.prisma.$transaction(async (tx) => {
+      await tx.task.update({
+        where: { id: taskId },
+        data: {
+          status: 'failed',
+          activeSlot: null,
+          endedAt: new Date(),
+          errorCode: reason.slice(0, 120),
+        },
+      });
+      await tx.message.create({
+        data: {
+          id: newId(),
+          projectId,
+          role: 'assistant',
+          body,
+        },
+      });
     });
     this.bus.publish(taskId, { kind: 'error', message: reason });
     this.bus.publish(taskId, { kind: 'status', status: 'failed' });
@@ -279,6 +318,23 @@ export class BuildRunnerService {
     }
     return n;
   }
+}
+
+/** Persistable assistant chat body from streamed agent/stub text (+ host notes). */
+function finalizeAssistantBody(
+  chunks: string[],
+  opts?: { receiptPageCount?: number; error?: string },
+): string {
+  let body = chunks.join('').trim();
+  if (opts?.receiptPageCount != null) {
+    const note = `宿主验收：预览已提交（${opts.receiptPageCount} 页）。尚未发布到公网。`;
+    body = body ? `${body}\n\n${note}` : note;
+  }
+  if (opts?.error) {
+    const note = `构建失败：${opts.error}`;
+    body = body ? `${body}\n\n${note}` : note;
+  }
+  return body || '（无模型输出）';
 }
 
 function escapeHtml(s: string) {

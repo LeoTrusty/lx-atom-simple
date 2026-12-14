@@ -118,6 +118,8 @@ model Project {
   briefText          String?       @map("brief_text")
   /// TypeUI design skill id (e.g. clean); null → runtime default clean.
   designSkillId      String?       @map("design_skill_id")
+  /// Closed-enum site + assistant reply locale (zh|zh-TW|en|ja|ko); null → zh.
+  siteLocale         String?       @map("site_locale")
   clarifyCount       Int           @default(0) @map("clarify_count")
   liveSlug           String        @unique @map("live_slug")
   previewRevisionId  String?       @map("preview_revision_id")

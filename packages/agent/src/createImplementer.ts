@@ -57,6 +57,7 @@ export async function createImplementer(
   const systemPrompt = buildSystemPromptWithDesignSkill(
     SYSTEM_POLICY,
     input.designSkillId,
+    input.siteLocale,
   );
   const agent = createDeepAgent({
     model,

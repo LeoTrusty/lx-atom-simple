@@ -8,12 +8,18 @@ import {
   DesignSkillPicker,
 } from "@/features/design-skill/design-skill-picker";
 import { DEFAULT_DESIGN_SKILL_ID } from "@/features/design-skill/catalog";
+import {
+  DEFAULT_SITE_LOCALE,
+  inferSiteLocaleFromBrowserTag,
+  resolveCreateSiteLocale,
+} from "@/features/site-locale/catalog";
+import { SiteLocaleSelect } from "@/features/site-locale/site-locale-select";
 import { persistBriefForHandoff } from "@/lib/brief-handoff";
 import { newClientRequestId } from "@/lib/id";
 import { useStudioUiStore } from "@/stores/studio-ui";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 
 type Phase = "idle" | "editing" | "invalid" | "handoff";
 
@@ -23,9 +29,16 @@ export function HeroPrompt() {
   const [heroDraft, setHeroDraft] = useState("");
   const [phase, setPhase] = useState<Phase>("idle");
   const [skillId, setSkillId] = useState<string>(DEFAULT_DESIGN_SKILL_ID);
+  const [siteLocale, setSiteLocale] = useState<string>(DEFAULT_SITE_LOCALE);
+  const [localeTouched, setLocaleTouched] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const labelId = useId();
+
+  useEffect(() => {
+    if (localeTouched || heroDraft.trim()) return;
+    setSiteLocale(inferSiteLocaleFromBrowserTag(navigator.language));
+  }, [localeTouched, heroDraft]);
 
   const me = useQuery({
     queryKey: ["me"],
@@ -36,7 +49,13 @@ export function HeroPrompt() {
   const createAndGenerate = useMutation({
     mutationFn: async () => {
       const brief = heroDraft.trim();
-      const { projectId } = await api.projectCreate(brief, skillId);
+      const locale = localeTouched
+        ? siteLocale
+        : resolveCreateSiteLocale(brief);
+      const { projectId } = await api.projectCreate(brief, {
+        designSkillId: skillId,
+        siteLocale: locale,
+      });
       await api.generateStart(projectId, brief, newClientRequestId());
       return projectId;
     },
@@ -104,20 +123,35 @@ export function HeroPrompt() {
           id={labelId}
           value={heroDraft}
           onChange={(e) => {
-            setHeroDraft(e.target.value);
-            setPhase(e.target.value.trim() ? "editing" : "idle");
+            const next = e.target.value;
+            setHeroDraft(next);
+            setPhase(next.trim() ? "editing" : "idle");
+            if (!localeTouched) {
+              setSiteLocale(resolveCreateSiteLocale(next));
+            }
           }}
           placeholder={"给谁…\n提供什么…\n访客下一步…"}
           className="min-h-32 resize-none rounded-none border-0 bg-transparent px-4 pt-3 pb-2 text-base shadow-none focus-visible:ring-0"
           disabled={submitting}
         />
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-stone-200/80 px-2 py-2">
-          <DesignSkillChip
-            value={skillId}
-            onOpen={() => setPickerOpen(true)}
-            disabled={submitting}
-            compact
-          />
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <DesignSkillChip
+              value={skillId}
+              onOpen={() => setPickerOpen(true)}
+              disabled={submitting}
+              compact
+            />
+            <SiteLocaleSelect
+              value={siteLocale}
+              compact
+              disabled={submitting}
+              onChange={(id) => {
+                setLocaleTouched(true);
+                setSiteLocale(id);
+              }}
+            />
+          </div>
           <Button type="submit" size="sm" disabled={submitting}>
             {createAndGenerate.isPending ? "生成中…" : "开始生成"}
           </Button>

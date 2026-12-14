@@ -14,6 +14,12 @@ import {
   DesignSkillPicker,
 } from "@/features/design-skill/design-skill-picker";
 import { DEFAULT_DESIGN_SKILL_ID } from "@/features/design-skill/catalog";
+import {
+  DEFAULT_SITE_LOCALE,
+  inferSiteLocaleFromBrowserTag,
+  resolveCreateSiteLocale,
+} from "@/features/site-locale/catalog";
+import { SiteLocaleSelect } from "@/features/site-locale/site-locale-select";
 import { newClientRequestId } from "@/lib/id";
 import { cn } from "@/lib/utils";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -36,6 +42,8 @@ export function NewSessionForm(props: {
   const labelId = useId();
   const [brief, setBrief] = useState("");
   const [skillId, setSkillId] = useState<string>(DEFAULT_DESIGN_SKILL_ID);
+  const [siteLocale, setSiteLocale] = useState<string>(DEFAULT_SITE_LOCALE);
+  const [localeTouched, setLocaleTouched] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -44,14 +52,27 @@ export function NewSessionForm(props: {
     if (props.resetWhen === undefined) return;
     setBrief("");
     setSkillId(DEFAULT_DESIGN_SKILL_ID);
+    setSiteLocale(inferSiteLocaleFromBrowserTag(navigator.language));
+    setLocaleTouched(false);
     setPickerOpen(false);
     setError(null);
   }, [props.resetWhen]);
 
+  useEffect(() => {
+    if (localeTouched || brief.trim()) return;
+    setSiteLocale(inferSiteLocaleFromBrowserTag(navigator.language));
+  }, [localeTouched, brief]);
+
   const createAndGenerate = useMutation({
     mutationFn: async () => {
       const text = brief.trim();
-      const { projectId } = await api.projectCreate(text, skillId);
+      const locale = localeTouched
+        ? siteLocale
+        : resolveCreateSiteLocale(text);
+      const { projectId } = await api.projectCreate(text, {
+        designSkillId: skillId,
+        siteLocale: locale,
+      });
       await api.generateStart(projectId, text, newClientRequestId());
       return projectId;
     },
@@ -134,19 +155,38 @@ export function NewSessionForm(props: {
             <Textarea
               id={labelId}
               value={brief}
-              onChange={(e) => setBrief(e.target.value)}
+              onChange={(e) => {
+                const next = e.target.value;
+                setBrief(next);
+                if (!localeTouched) {
+                  setSiteLocale(resolveCreateSiteLocale(next));
+                }
+              }}
               placeholder={"给谁…\n提供什么…\n访客下一步…"}
               disabled={busy}
               className="min-h-0 flex-1 resize-none rounded-none border-0 bg-transparent px-4 py-4 text-base leading-relaxed shadow-none focus-visible:ring-0"
             />
             <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-stone-200/80 px-3 py-3">
-              <div className="min-w-0">
-                <p className="mb-1.5 text-[11px] text-stone-500">视觉策略</p>
-                <DesignSkillChip
-                  value={skillId}
-                  disabled={busy}
-                  onOpen={() => setPickerOpen(true)}
-                />
+              <div className="flex min-w-0 flex-wrap items-end gap-3">
+                <div className="min-w-0">
+                  <p className="mb-1.5 text-[11px] text-stone-500">视觉策略</p>
+                  <DesignSkillChip
+                    value={skillId}
+                    disabled={busy}
+                    onOpen={() => setPickerOpen(true)}
+                  />
+                </div>
+                <div className="min-w-0">
+                  <p className="mb-1.5 text-[11px] text-stone-500">站点语言</p>
+                  <SiteLocaleSelect
+                    value={siteLocale}
+                    disabled={busy}
+                    onChange={(id) => {
+                      setLocaleTouched(true);
+                      setSiteLocale(id);
+                    }}
+                  />
+                </div>
               </div>
               <Button type="submit" size="lg" disabled={busy}>
                 {busy ? "创建中…" : "开始生成"}

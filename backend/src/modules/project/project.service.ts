@@ -8,6 +8,12 @@ import {
   normalizeDesignSkillId,
   parseDesignSkillIdInput,
 } from './design-skill';
+import {
+  DEFAULT_SITE_LOCALE,
+  inferSiteLocaleFromText,
+  normalizeSiteLocale,
+  parseSiteLocaleInput,
+} from './site-locale';
 
 @Injectable()
 export class ProjectService {
@@ -27,17 +33,33 @@ export class ProjectService {
         previewReady: Boolean(p.previewRevisionId),
         liveStatus: p.liveStatus,
         designSkillId: normalizeDesignSkillId(p.designSkillId),
+        siteLocale: normalizeSiteLocale(p.siteLocale),
       })),
     };
   }
 
-  async create(user: SessionUser, brief: string, designSkillIdRaw?: unknown) {
+  async create(
+    user: SessionUser,
+    brief: string,
+    designSkillIdRaw?: unknown,
+    siteLocaleRaw?: unknown,
+  ) {
     if (user.role === 'viewer') {
       throw new ApiError('FORBIDDEN', 'Editors only');
     }
-    const parsed = parseDesignSkillIdInput(designSkillIdRaw);
-    if (!parsed.ok) {
+    const parsedSkill = parseDesignSkillIdInput(designSkillIdRaw);
+    if (!parsedSkill.ok) {
       throw new ApiError('BAD_REQUEST', 'Invalid designSkillId');
+    }
+    let siteLocale: string = DEFAULT_SITE_LOCALE;
+    if (siteLocaleRaw === undefined || siteLocaleRaw === null || siteLocaleRaw === '') {
+      siteLocale = inferSiteLocaleFromText(brief);
+    } else {
+      const parsedLocale = parseSiteLocaleInput(siteLocaleRaw);
+      if (!parsedLocale.ok) {
+        throw new ApiError('BAD_REQUEST', 'Invalid siteLocale');
+      }
+      siteLocale = parsedLocale.value;
     }
     const id = newId();
     const slug = id.slice(0, 10).toLowerCase();
@@ -48,7 +70,8 @@ export class ProjectService {
         workspaceId: user.workspaceId,
         name,
         briefText: brief.trim() || null,
-        designSkillId: parsed.value,
+        designSkillId: parsedSkill.value,
+        siteLocale,
         liveSlug: slug,
       },
     });
@@ -58,7 +81,7 @@ export class ProjectService {
   async update(
     user: SessionUser,
     projectId: string,
-    body: { name?: string; designSkillId?: unknown },
+    body: { name?: string; designSkillId?: unknown; siteLocale?: unknown },
   ) {
     if (user.role === 'viewer') {
       throw new ApiError('FORBIDDEN', 'Editors only');
@@ -68,7 +91,8 @@ export class ProjectService {
     });
     if (!project) throw new ApiError('NOT_FOUND', 'Project not found');
 
-    const data: { name?: string; designSkillId?: string } = {};
+    const data: { name?: string; designSkillId?: string; siteLocale?: string } =
+      {};
     if (body.name !== undefined) {
       data.name = body.name.trim().slice(0, 80) || project.name;
     }
@@ -79,6 +103,13 @@ export class ProjectService {
       }
       data.designSkillId = parsed.value;
     }
+    if (body.siteLocale !== undefined) {
+      const parsed = parseSiteLocaleInput(body.siteLocale);
+      if (!parsed.ok) {
+        throw new ApiError('BAD_REQUEST', 'Invalid siteLocale');
+      }
+      data.siteLocale = parsed.value;
+    }
     if (!Object.keys(data).length) {
       return {
         project: {
@@ -87,6 +118,7 @@ export class ProjectService {
           kind: project.kind,
           briefText: project.briefText,
           designSkillId: normalizeDesignSkillId(project.designSkillId),
+          siteLocale: normalizeSiteLocale(project.siteLocale),
         },
       };
     }
@@ -103,6 +135,9 @@ export class ProjectService {
         briefText: updated.briefText,
         designSkillId: normalizeDesignSkillId(
           updated.designSkillId ?? DEFAULT_DESIGN_SKILL_ID,
+        ),
+        siteLocale: normalizeSiteLocale(
+          updated.siteLocale ?? DEFAULT_SITE_LOCALE,
         ),
       },
     };

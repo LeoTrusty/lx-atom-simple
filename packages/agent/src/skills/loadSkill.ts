@@ -1,5 +1,6 @@
 import { readFileSync, existsSync } from "node:fs";
 import * as path from "node:path";
+import { buildLocalePromptBlock } from "../locale/catalog";
 import {
   DEFAULT_DESIGN_SKILL_ID,
   normalizeDesignSkillId,
@@ -40,13 +41,22 @@ export function loadDesignSkillMarkdown(
   return { id: resolvedId, markdown };
 }
 
+/**
+ * System prompt layout (KV-cache friendly):
+ * 1) immutable policy
+ * 2) closed-enum locale block (few variants)
+ * 3) design skill markdown (many variants — keep last)
+ */
 export function buildSystemPromptWithDesignSkill(
   basePolicy: string,
   skillId: string | null | undefined,
+  siteLocaleId?: string | null,
 ): string {
   const { id, markdown } = loadDesignSkillMarkdown(skillId);
   return [
     basePolicy.trim(),
+    "",
+    buildLocalePromptBlock(siteLocaleId),
     "",
     `## Active design skill: ${id}`,
     APPLY_HINT,

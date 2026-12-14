@@ -44,6 +44,7 @@ export type StudioBootstrap = {
     kind: string;
     briefText: string | null;
     designSkillId: string;
+    siteLocale: string;
   };
   membership: { role: string };
   currentTask: {
@@ -97,16 +98,24 @@ export const api = {
         previewReady: boolean;
         liveStatus: string;
         designSkillId?: string;
+        siteLocale?: string;
       }>;
     }>("/workspaces/current/projects"),
-  projectCreate: (brief: string, designSkillId?: string) =>
+  projectCreate: (
+    brief: string,
+    opts?: { designSkillId?: string; siteLocale?: string },
+  ) =>
     apiFetch<{ projectId: string }>("/workspaces/current/projects", {
       method: "POST",
-      body: JSON.stringify({ brief, designSkillId }),
+      body: JSON.stringify({
+        brief,
+        designSkillId: opts?.designSkillId,
+        siteLocale: opts?.siteLocale,
+      }),
     }),
   projectUpdate: (
     projectId: string,
-    body: { name?: string; designSkillId?: string },
+    body: { name?: string; designSkillId?: string; siteLocale?: string },
   ) =>
     apiFetch<{
       project: {
@@ -115,6 +124,7 @@ export const api = {
         kind: string;
         briefText: string | null;
         designSkillId: string;
+        siteLocale: string;
       };
     }>(`/projects/${projectId}`, {
       method: "PATCH",

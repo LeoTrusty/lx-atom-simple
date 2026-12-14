@@ -14,6 +14,17 @@ export {
 } from "./skills/catalog";
 export type { DesignSkillMeta } from "./skills/catalog";
 export {
+  DEFAULT_SITE_LOCALE,
+  SITE_LOCALE_CATALOG,
+  buildLocalePromptBlock,
+  getSiteLocale,
+  inferSiteLocaleFromBrowserTag,
+  inferSiteLocaleFromText,
+  isSiteLocale,
+  normalizeSiteLocale,
+} from "./locale/catalog";
+export type { SiteLocaleMeta } from "./locale/catalog";
+export {
   buildSystemPromptWithDesignSkill,
   loadDesignSkillMarkdown,
 } from "./skills/loadSkill";

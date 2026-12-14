@@ -200,20 +200,14 @@ export class BuildService {
             data: { briefText: text, clarifyCount: 0 },
           });
         }
+        // Chat authority: only the user turn here. Assistant body comes from
+        // the implementer stream (persisted by BuildRunner), not a host stub.
         await tx.message.create({
           data: {
             id: newId(),
             projectId,
             role: 'user',
             body: text,
-          },
-        });
-        await tx.message.create({
-          data: {
-            id: newId(),
-            projectId,
-            role: 'assistant',
-            body: '计划：读取 brief → 写出多页静态站 → 宿主验收预览',
           },
         });
       });
@@ -230,7 +224,6 @@ export class BuildService {
     }
 
     await this.queue.enqueueBuild({ taskId, projectId, kind });
-    this.bus.publish(taskId, { kind: 'plan', text: '短计划已落库' });
     this.bus.publish(taskId, { kind: 'status', status: 'running' });
     return { taskId };
   }

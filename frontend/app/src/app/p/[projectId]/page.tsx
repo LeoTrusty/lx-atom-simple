@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/resizable";
 import { api, ApiClientError } from "@/api/client";
 import { DEFAULT_DESIGN_SKILL_ID } from "@/features/design-skill/catalog";
+import { DEFAULT_SITE_LOCALE } from "@/features/site-locale/catalog";
 import { GateDialog } from "@/features/gate-dialog/gate-dialog";
 import { StudioChat } from "@/features/studio-chat/studio-chat";
 import { StudioPreview } from "@/features/studio-preview/studio-preview";
@@ -46,6 +47,7 @@ function StudioInner() {
   const [jobId, setJobId] = useState<string | null>(null);
   const [banner, setBanner] = useState<string | null>(null);
   const [skillHint, setSkillHint] = useState<string | null>(null);
+  const [localeHint, setLocaleHint] = useState<string | null>(null);
   const sessionPanelRef = useRef<ImperativePanelHandle>(null);
 
   const studio = useQuery({
@@ -75,6 +77,8 @@ function StudioInner() {
 
   const designSkillId =
     studio.data?.project.designSkillId ?? DEFAULT_DESIGN_SKILL_ID;
+  const siteLocale =
+    studio.data?.project.siteLocale ?? DEFAULT_SITE_LOCALE;
 
   const previewSrc = useMemo(() => {
     return studio.data?.preview.previewUrl ?? null;
@@ -115,11 +119,28 @@ function StudioInner() {
     },
   });
 
+  const localeMut = useMutation({
+    mutationFn: (id: string) =>
+      api.projectUpdate(projectId, { siteLocale: id }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ["studio", projectId] });
+      void qc.invalidateQueries({ queryKey: ["projects"] });
+      setLocaleHint("已换语言 · 下次生成/改一刀才会按新语言回复与写站");
+    },
+    onError: (err) => {
+      if (err instanceof ApiClientError) {
+        const body = err.body as { error?: { message?: string } } | null;
+        setBanner(body?.error?.message ?? "无法更新站点语言");
+      }
+    },
+  });
+
   const restyleMut = useMutation({
     mutationFn: () =>
       api.iterateStart(projectId, RESTYLE_MESSAGE, newClientRequestId()),
     onSuccess: () => {
       setSkillHint(null);
+      setLocaleHint(null);
       void qc.invalidateQueries({ queryKey: ["studio", projectId] });
       void qc.invalidateQueries({ queryKey: ["messages", projectId] });
     },
@@ -198,10 +219,17 @@ function StudioInner() {
       taskId={studio.data?.currentTask?.id}
       taskStatus={studio.data?.currentTask?.status}
       designSkillId={designSkillId}
+      siteLocale={siteLocale}
       skillHint={skillHint}
+      localeHint={localeHint}
       skillBusy={skillMut.isPending}
+      localeBusy={localeMut.isPending}
       canRestyle={canRestyle}
       onSelectSkill={(id) => skillMut.mutate(id)}
+      onSelectLocale={(id) => {
+        if (id === siteLocale) return;
+        localeMut.mutate(id);
+      }}
       onRestyle={() => restyleMut.mutate()}
       onTaskChanged={() =>
         void qc.invalidateQueries({ queryKey: ["studio", projectId] })

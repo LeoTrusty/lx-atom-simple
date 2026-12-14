@@ -5,6 +5,7 @@ import type { Env } from '../../config/env';
 import type { SessionUser } from '../auth/session';
 import { WorkspaceService } from '../workspace/workspace.service';
 import { normalizeDesignSkillId } from '../project/design-skill';
+import { normalizeSiteLocale } from '../project/site-locale';
 
 /** In-process loader-join — read-only across modules. */
 @Injectable()
@@ -66,6 +67,7 @@ export class StudioService {
         kind: project.kind,
         briefText: project.briefText,
         designSkillId: normalizeDesignSkillId(project.designSkillId),
+        siteLocale: normalizeSiteLocale(project.siteLocale),
       },
       membership: { role: membership.role },
       currentTask: idleOrLast

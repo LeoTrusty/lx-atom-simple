@@ -8,6 +8,8 @@ import {
   DesignSkillPicker,
 } from "@/features/design-skill/design-skill-picker";
 import { DEFAULT_DESIGN_SKILL_ID } from "@/features/design-skill/catalog";
+import { DEFAULT_SITE_LOCALE } from "@/features/site-locale/catalog";
+import { SiteLocaleSelect } from "@/features/site-locale/site-locale-select";
 import { newClientRequestId } from "@/lib/id";
 import {
   AssistantRuntimeProvider,
@@ -116,10 +118,14 @@ function StudioChatThread(props: {
   taskStatus?: string;
   onTaskChanged?: () => void;
   designSkillId?: string;
+  siteLocale?: string;
   skillHint?: string | null;
+  localeHint?: string | null;
   skillBusy?: boolean;
+  localeBusy?: boolean;
   canRestyle?: boolean;
   onSelectSkill?: (id: string) => void;
+  onSelectLocale?: (id: string) => void;
   onRestyle?: () => void;
 }) {
   const [draft, setDraft] = useState("");
@@ -127,6 +133,7 @@ function StudioChatThread(props: {
   const [pickerOpen, setPickerOpen] = useState(false);
   const qc = useQueryClient();
   const skillId = props.designSkillId ?? DEFAULT_DESIGN_SKILL_ID;
+  const localeId = props.siteLocale ?? DEFAULT_SITE_LOCALE;
 
   const messages = useQuery({
     queryKey: ["messages", props.projectId],
@@ -290,6 +297,22 @@ function StudioChatThread(props: {
                   onOpen={() => setPickerOpen(true)}
                   hint={props.skillHint}
                 />
+                <SiteLocaleSelect
+                  value={localeId}
+                  compact
+                  disabled={
+                    !props.canEdit ||
+                    running ||
+                    props.localeBusy ||
+                    !props.onSelectLocale
+                  }
+                  onChange={(id) => props.onSelectLocale?.(id)}
+                />
+                {props.localeHint ? (
+                  <span className="text-xs text-amber-800">
+                    {props.localeHint}
+                  </span>
+                ) : null}
                 {props.skillHint && props.onRestyle ? (
                   <Button
                     type="button"
@@ -374,10 +397,14 @@ export function StudioChat(props: {
   taskStatus?: string;
   onTaskChanged?: () => void;
   designSkillId?: string;
+  siteLocale?: string;
   skillHint?: string | null;
+  localeHint?: string | null;
   skillBusy?: boolean;
+  localeBusy?: boolean;
   canRestyle?: boolean;
   onSelectSkill?: (id: string) => void;
+  onSelectLocale?: (id: string) => void;
   onRestyle?: () => void;
 }) {
   return <StudioChatThread {...props} />;
