@@ -3,6 +3,11 @@
 import { api, ApiClientError } from "@/api/client";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import {
+  DesignSkillChip,
+  DesignSkillPicker,
+} from "@/features/design-skill/design-skill-picker";
+import { DEFAULT_DESIGN_SKILL_ID } from "@/features/design-skill/catalog";
 import { newClientRequestId } from "@/lib/id";
 import {
   AssistantRuntimeProvider,
@@ -108,10 +113,18 @@ function StudioChatThread(props: {
   taskId?: string;
   taskStatus?: string;
   onTaskChanged?: () => void;
+  designSkillId?: string;
+  skillHint?: string | null;
+  skillBusy?: boolean;
+  canRestyle?: boolean;
+  onSelectSkill?: (id: string) => void;
+  onRestyle?: () => void;
 }) {
   const [draft, setDraft] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [pickerOpen, setPickerOpen] = useState(false);
   const qc = useQueryClient();
+  const skillId = props.designSkillId ?? DEFAULT_DESIGN_SKILL_ID;
 
   const messages = useQuery({
     queryKey: ["messages", props.projectId],
@@ -233,50 +246,99 @@ function StudioChatThread(props: {
         {error ? (
           <p className="px-3 text-xs text-red-700">{error}</p>
         ) : null}
-        <div className="flex gap-2 border-t border-stone-200 p-3">
-          <textarea
-            rows={2}
-            disabled={!props.canEdit || running}
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                if (!props.canEdit || running || !draft.trim() || iterate.isPending)
-                  return;
-                setError(null);
-                iterate.mutate(draft.trim());
-              }
-            }}
-            placeholder={
-              props.canEdit ? "改一刀…（Markdown 将由助手渲染）" : "只读：不能改站点"
-            }
-            className="min-h-16 flex-1 resize-none rounded-md border border-stone-300 bg-white px-3 py-2 text-sm outline-none ring-teal-700/30 focus:ring-2 disabled:opacity-60"
-          />
-          <div className="flex flex-col gap-2">
-            <Button
-              type="button"
-              size="sm"
-              disabled={
-                !props.canEdit || running || !draft.trim() || iterate.isPending
-              }
-              onClick={() => {
-                setError(null);
-                iterate.mutate(draft.trim());
+        <div className="border-t border-stone-200 p-3">
+          <div className="overflow-hidden rounded-xl border border-stone-300 bg-white">
+            <textarea
+              rows={5}
+              disabled={!props.canEdit || running}
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  if (
+                    !props.canEdit ||
+                    running ||
+                    !draft.trim() ||
+                    iterate.isPending
+                  )
+                    return;
+                  setError(null);
+                  iterate.mutate(draft.trim());
+                }
               }}
-            >
-              发送
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              disabled={!running || stop.isPending}
-              onClick={() => stop.mutate()}
-            >
-              停止
-            </Button>
+              placeholder={
+                props.canEdit
+                  ? "改一刀…（Markdown 将由助手渲染）"
+                  : "只读：不能改站点"
+              }
+              className="min-h-28 w-full resize-none border-0 bg-transparent px-3 pt-3 pb-2 text-sm outline-none ring-0 focus:ring-0 disabled:opacity-60"
+            />
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-stone-200/80 px-2 py-2">
+              <div className="flex min-w-0 flex-wrap items-center gap-2">
+                <DesignSkillChip
+                  value={skillId}
+                  compact
+                  disabled={
+                    !props.canEdit ||
+                    running ||
+                    props.skillBusy ||
+                    !props.onSelectSkill
+                  }
+                  onOpen={() => setPickerOpen(true)}
+                  hint={props.skillHint}
+                />
+                {props.skillHint && props.onRestyle ? (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={!props.canRestyle}
+                    onClick={() => props.onRestyle?.()}
+                  >
+                    用新风格重生
+                  </Button>
+                ) : null}
+              </div>
+              <div className="flex items-center gap-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  disabled={!running || stop.isPending}
+                  onClick={() => stop.mutate()}
+                >
+                  停止
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled={
+                    !props.canEdit ||
+                    running ||
+                    !draft.trim() ||
+                    iterate.isPending
+                  }
+                  onClick={() => {
+                    setError(null);
+                    iterate.mutate(draft.trim());
+                  }}
+                >
+                  发送
+                </Button>
+              </div>
+            </div>
           </div>
+          <DesignSkillPicker
+            open={pickerOpen}
+            onOpenChange={setPickerOpen}
+            value={skillId}
+            disabled={!props.canEdit || running}
+            onSelect={(id) => {
+              if (id === skillId) return;
+              props.onSelectSkill?.(id);
+            }}
+          />
         </div>
       </section>
     </AssistantRuntimeProvider>
@@ -289,6 +351,12 @@ export function StudioChat(props: {
   taskId?: string;
   taskStatus?: string;
   onTaskChanged?: () => void;
+  designSkillId?: string;
+  skillHint?: string | null;
+  skillBusy?: boolean;
+  canRestyle?: boolean;
+  onSelectSkill?: (id: string) => void;
+  onRestyle?: () => void;
 }) {
   return <StudioChatThread {...props} />;
 }

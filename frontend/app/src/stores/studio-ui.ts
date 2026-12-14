@@ -15,11 +15,14 @@ interface StudioUiState {
   previewViewport: Viewport;
   gatePhase: GatePhase;
   chatStickyBottom: boolean;
+  /** Studio left session rail collapsed (desktop). */
+  sessionRailCollapsed: boolean;
   setComposerDraft: (v: string) => void;
   setBriefDraft: (v: string) => void;
   setPreviewViewport: (v: Viewport) => void;
   setGatePhase: (v: GatePhase) => void;
   setChatStickyBottom: (v: boolean) => void;
+  setSessionRailCollapsed: (v: boolean) => void;
 }
 
 export const useStudioUiStore = create<StudioUiState>((set) => ({
@@ -28,9 +31,12 @@ export const useStudioUiStore = create<StudioUiState>((set) => ({
   previewViewport: "desktop",
   gatePhase: "idle",
   chatStickyBottom: true,
+  sessionRailCollapsed: false,
   setComposerDraft: (composerDraft) => set({ composerDraft }),
   setBriefDraft: (briefDraft) => set({ briefDraft }),
   setPreviewViewport: (previewViewport) => set({ previewViewport }),
   setGatePhase: (gatePhase) => set({ gatePhase }),
   setChatStickyBottom: (chatStickyBottom) => set({ chatStickyBottom }),
+  setSessionRailCollapsed: (sessionRailCollapsed) =>
+    set({ sessionRailCollapsed }),
 }));

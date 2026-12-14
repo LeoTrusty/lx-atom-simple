@@ -1,7 +1,6 @@
 "use client";
 
 import { AppShell } from "@/components/app-shell";
-import { Button } from "@/components/ui/button";
 import {
   ResizableHandle,
   ResizablePanel,
@@ -9,10 +8,6 @@ import {
 } from "@/components/ui/resizable";
 import { api, ApiClientError } from "@/api/client";
 import { DEFAULT_DESIGN_SKILL_ID } from "@/features/design-skill/catalog";
-import {
-  DesignSkillChip,
-  DesignSkillPicker,
-} from "@/features/design-skill/design-skill-picker";
 import { GateDialog } from "@/features/gate-dialog/gate-dialog";
 import { StudioChat } from "@/features/studio-chat/studio-chat";
 import { StudioPreview } from "@/features/studio-preview/studio-preview";
@@ -21,7 +16,14 @@ import { newClientRequestId } from "@/lib/id";
 import { useStudioUiStore } from "@/stores/studio-ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useMemo, useState } from "react";
+import {
+  Suspense,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import type { ImperativePanelHandle } from "react-resizable-panels";
 
 const RESTYLE_MESSAGE =
   "请按当前视觉策略整体重做站点视觉与样式，保留信息架构与文案意图，输出完整可预览的多页 HTML。";
@@ -34,13 +36,17 @@ function StudioInner() {
   const qc = useQueryClient();
   const gatePhase = useStudioUiStore((s) => s.gatePhase);
   const setGatePhase = useStudioUiStore((s) => s.setGatePhase);
+  const sessionRailCollapsed = useStudioUiStore((s) => s.sessionRailCollapsed);
+  const setSessionRailCollapsed = useStudioUiStore(
+    (s) => s.setSessionRailCollapsed,
+  );
   const [intent, setIntent] = useState<"publish" | "update" | "unpublish">(
     "publish",
   );
   const [jobId, setJobId] = useState<string | null>(null);
   const [banner, setBanner] = useState<string | null>(null);
-  const [pickerOpen, setPickerOpen] = useState(false);
   const [skillHint, setSkillHint] = useState<string | null>(null);
+  const sessionPanelRef = useRef<ImperativePanelHandle>(null);
 
   const studio = useQuery({
     queryKey: ["studio", projectId],
@@ -191,54 +197,44 @@ function StudioInner() {
       canEdit={canEdit}
       taskId={studio.data?.currentTask?.id}
       taskStatus={studio.data?.currentTask?.status}
+      designSkillId={designSkillId}
+      skillHint={skillHint}
+      skillBusy={skillMut.isPending}
+      canRestyle={canRestyle}
+      onSelectSkill={(id) => skillMut.mutate(id)}
+      onRestyle={() => restyleMut.mutate()}
       onTaskChanged={() =>
         void qc.invalidateQueries({ queryKey: ["studio", projectId] })
       }
     />
   );
 
-  const skillBar = (
-    <div className="flex flex-wrap items-center gap-2">
-      <DesignSkillChip
-        value={designSkillId}
-        onOpen={() => setPickerOpen(true)}
-        disabled={!canEdit || running || skillMut.isPending}
-        hint={skillHint}
-      />
-      {skillHint ? (
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          disabled={!canRestyle}
-          onClick={() => restyleMut.mutate()}
-        >
-          用新风格重生
-        </Button>
-      ) : null}
-      <DesignSkillPicker
-        open={pickerOpen}
-        onOpenChange={setPickerOpen}
-        value={designSkillId}
-        disabled={!canEdit || running}
-        onSelect={(id) => {
-          if (id === designSkillId) return;
-          skillMut.mutate(id);
-        }}
-      />
-    </div>
+  function toggleSessionRail() {
+    const panel = sessionPanelRef.current;
+    if (sessionRailCollapsed) {
+      panel?.expand(18);
+      setSessionRailCollapsed(false);
+    } else {
+      panel?.collapse();
+      setSessionRailCollapsed(true);
+    }
+  }
+
+  const sessionPane = (
+    <SessionSwitcher
+      currentProjectId={projectId}
+      collapsed={sessionRailCollapsed}
+      onToggleCollapsed={toggleSessionRail}
+    />
   );
 
   return (
     <AppShell width="fluid">
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-sm text-stone-500">
-            Studio · {studio.data?.project.name ?? projectId}
-          </p>
-          <h1 className="font-display text-2xl">Chat + Preview</h1>
-        </div>
-        {skillBar}
+      <div className="mb-4">
+        <p className="text-sm text-stone-500">
+          Studio · {studio.data?.project.name ?? projectId}
+        </p>
+        <h1 className="font-display text-2xl">Chat + Preview</h1>
       </div>
 
       {banner ? (
@@ -252,12 +248,21 @@ function StudioInner() {
           direction="horizontal"
           className="h-full w-full gap-0"
         >
-          <ResizablePanel defaultSize={18} minSize={14}>
-            <div className="h-full min-h-0 pr-1">
-              <SessionSwitcher currentProjectId={projectId} />
-            </div>
+          <ResizablePanel
+            ref={sessionPanelRef}
+            id="studio-session"
+            collapsible
+            collapsedSize={4}
+            defaultSize={18}
+            minSize={14}
+            maxSize={28}
+            onCollapse={() => setSessionRailCollapsed(true)}
+            onExpand={() => setSessionRailCollapsed(false)}
+            className="min-w-0"
+          >
+            <div className="h-full min-h-0 pr-1">{sessionPane}</div>
           </ResizablePanel>
-          <ResizableHandle withHandle />
+          <ResizableHandle withHandle={!sessionRailCollapsed} />
           <ResizablePanel defaultSize={34} minSize={24}>
             <div className="h-full min-h-0 px-1">{chatPane}</div>
           </ResizablePanel>
@@ -269,8 +274,8 @@ function StudioInner() {
       </div>
 
       <div className="grid min-h-[70vh] gap-4 lg:hidden">
-        <div className="max-h-56">
-          <SessionSwitcher currentProjectId={projectId} />
+        <div className={sessionRailCollapsed ? "h-12" : "max-h-56"}>
+          {sessionPane}
         </div>
         {chatPane}
         {previewPane}
