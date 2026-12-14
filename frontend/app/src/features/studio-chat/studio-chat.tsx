@@ -17,10 +17,12 @@ import {
   useExternalStoreRuntime,
 } from "@assistant-ui/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Loader2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import rehypeSanitize from "rehype-sanitize";
 import { useTaskStream } from "./use-task-stream";
+import { cn } from "@/lib/utils";
 
 type ApiMessage = { id: string; role: string; body: string };
 
@@ -301,31 +303,51 @@ function StudioChatThread(props: {
                 ) : null}
               </div>
               <div className="flex items-center gap-2">
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  disabled={!running || stop.isPending}
-                  onClick={() => stop.mutate()}
-                >
-                  停止
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  disabled={
-                    !props.canEdit ||
-                    running ||
-                    !draft.trim() ||
-                    iterate.isPending
-                  }
-                  onClick={() => {
-                    setError(null);
-                    iterate.mutate(draft.trim());
-                  }}
-                >
-                  发送
-                </Button>
+                {running ? (
+                  <button
+                    type="button"
+                    aria-label="停止生成"
+                    title="停止"
+                    disabled={stop.isPending}
+                    onClick={() => stop.mutate()}
+                    className={cn(
+                      "inline-flex size-8 shrink-0 items-center justify-center rounded-full",
+                      "bg-stone-900 text-stone-50 transition-colors",
+                      "hover:bg-stone-800 focus-visible:outline-none",
+                      "focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:ring-offset-2",
+                      "disabled:pointer-events-none disabled:opacity-50",
+                    )}
+                  >
+                    <span
+                      aria-hidden
+                      className="block size-2.5 rounded-[2px] bg-current"
+                    />
+                  </button>
+                ) : (
+                  <Button
+                    type="button"
+                    size="sm"
+                    disabled={
+                      !props.canEdit || !draft.trim() || iterate.isPending
+                    }
+                    onClick={() => {
+                      setError(null);
+                      iterate.mutate(draft.trim());
+                    }}
+                  >
+                    {iterate.isPending ? (
+                      <>
+                        <Loader2
+                          className="size-3.5 animate-spin"
+                          aria-hidden
+                        />
+                        发送中
+                      </>
+                    ) : (
+                      "发送"
+                    )}
+                  </Button>
+                )}
               </div>
             </div>
           </div>
