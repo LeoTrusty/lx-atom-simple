@@ -8,15 +8,24 @@ import {
   Res,
   UseGuards,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import type { Request, Response } from 'express';
+import type { Env } from '../../config/env';
 import { AuthService } from './auth.service';
 import { CurrentUser } from './current-user.decorator';
 import { SessionGuard } from './session.guard';
 import { SESSION_COOKIE, type SessionUser } from './session';
 
+function originOf(url: string): string {
+  return new URL(url).origin;
+}
+
 @Controller()
 export class AuthController {
-  constructor(private readonly auth: AuthService) {}
+  constructor(
+    private readonly auth: AuthService,
+    private readonly config: ConfigService<Env, true>,
+  ) {}
 
   @Post('auth/magic-link')
   magicLink(@Body() body: { email?: string }) {
@@ -33,10 +42,18 @@ export class AuthController {
     @Res({ passthrough: true }) res: Response,
   ) {
     const out = await this.auth.consumeMagicLink(body.token ?? '');
+    const appOrigin = originOf(this.config.get('APP_ORIGIN', { infer: true }));
+    const apiOrigin = originOf(
+      this.config.get('PUBLIC_API_BASE', { infer: true }),
+    );
+    const crossSite = appOrigin !== apiOrigin;
     res.cookie(SESSION_COOKIE, out.sessionId, {
       httpOnly: true,
-      sameSite: 'lax',
-      secure: process.env.NODE_ENV === 'production',
+      // App ↔ API on different hosts (e.g. two tunnels) needs None+Secure.
+      sameSite: crossSite ? 'none' : 'lax',
+      secure:
+        crossSite ||
+        this.config.get('NODE_ENV', { infer: true }) === 'production',
       path: '/',
       maxAge: 30 * 24 * 60 * 60 * 1000,
     });
@@ -51,7 +68,18 @@ export class AuthController {
     @Res({ passthrough: true }) res: Response,
   ) {
     await this.auth.logout(req.cookies?.[SESSION_COOKIE]);
-    res.clearCookie(SESSION_COOKIE, { path: '/' });
+    const appOrigin = originOf(this.config.get('APP_ORIGIN', { infer: true }));
+    const apiOrigin = originOf(
+      this.config.get('PUBLIC_API_BASE', { infer: true }),
+    );
+    const crossSite = appOrigin !== apiOrigin;
+    res.clearCookie(SESSION_COOKIE, {
+      path: '/',
+      sameSite: crossSite ? 'none' : 'lax',
+      secure:
+        crossSite ||
+        this.config.get('NODE_ENV', { infer: true }) === 'production',
+    });
   }
 
   @Get('me')

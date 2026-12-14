@@ -1,7 +1,9 @@
 import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { newId, type PublishIntent } from '@atoms/shared';
 import type { PublishIntent as PrismaIntent } from '@prisma/client';
 import { PrismaService } from '../../infra/db/prisma.service';
+import type { Env } from '../../config/env';
 import { ApiError } from '../../http/api-error';
 import type { SessionUser } from '../auth/session';
 import { WorkspaceService } from '../workspace/workspace.service';
@@ -14,6 +16,7 @@ export class PublishService {
     private readonly prisma: PrismaService,
     private readonly workspace: WorkspaceService,
     private readonly queue: AtomsQueueService,
+    private readonly config: ConfigService<Env, true>,
   ) {}
 
   async start(
@@ -89,8 +92,9 @@ export class PublishService {
       where: { id: projectId },
     });
     // Beachhead: same openable path as studio (CDN subdomain later).
-    const port = process.env.PORT ?? '4000';
-    const apiBase = `http://localhost:${port}/v1`;
+    const apiBase = this.config
+      .get('PUBLIC_API_BASE', { infer: true })
+      .replace(/\/$/, '');
     return {
       status: job.status,
       error: job.error,

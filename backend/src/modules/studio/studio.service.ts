@@ -38,8 +38,9 @@ export class StudioService {
         orderBy: { startedAt: 'desc' },
       }));
 
-    const port = this.config.get('PORT', { infer: true });
-    const apiBase = `http://localhost:${port}/v1`;
+    const apiBase = this.config
+      .get('PUBLIC_API_BASE', { infer: true })
+      .replace(/\/$/, '');
     const limits = await this.ensureLimits();
 
     const previewStatus = project.previewRevisionId

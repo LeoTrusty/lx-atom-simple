@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { createHash, randomBytes } from 'node:crypto';
 import { newId } from '@atoms/shared';
+import type { Env } from '../../config/env';
 import { PrismaService } from '../../infra/db/prisma.service';
 import { MailService } from '../../infra/mail/mail.service';
 import { ApiError } from '../../http/api-error';
@@ -14,6 +16,7 @@ export class AuthService {
   constructor(
     private readonly mail: MailService,
     private readonly prisma: PrismaService,
+    private readonly config: ConfigService<Env, true>,
   ) {}
 
   async startMagicLink(email: string): Promise<{ ok: true; stubUrl?: string }> {
@@ -31,11 +34,13 @@ export class AuthService {
       },
     });
 
-    const app = process.env.APP_ORIGIN ?? 'http://localhost:3000';
+    const app = this.config.get('APP_ORIGIN', { infer: true }).replace(/\/$/, '');
     const stubUrl = `${app}/login?token=${token}`;
     await this.mail.sendMagicLink(normalized, stubUrl);
     const expose =
-      (process.env.MAIL_DRIVER ?? 'stub') === 'stub' ? { stubUrl } : {};
+      this.config.get('MAIL_DRIVER', { infer: true }) === 'stub'
+        ? { stubUrl }
+        : {};
     return { ok: true, ...expose };
   }
 
