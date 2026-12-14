@@ -101,7 +101,7 @@ export class PublishService {
               revisionId: project.liveRevisionId,
               publicUrl:
                 project.liveStatus === 'public' && project.liveSlug
-                  ? `${apiBase}/hosting/live/${project.liveSlug}?path=index.html`
+                  ? `${apiBase}/hosting/live/${project.liveSlug}/index.html`
                   : null,
               hasUnpublishedChanges:
                 project.previewRevisionId !== project.liveRevisionId &&

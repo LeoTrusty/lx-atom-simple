@@ -116,6 +116,8 @@ model Project {
   name               String
   kind               String        @default("web")
   briefText          String?       @map("brief_text")
+  /// TypeUI design skill id (e.g. clean); null → runtime default clean.
+  designSkillId      String?       @map("design_skill_id")
   clarifyCount       Int           @default(0) @map("clarify_count")
   liveSlug           String        @unique @map("live_slug")
   previewRevisionId  String?       @map("preview_revision_id")

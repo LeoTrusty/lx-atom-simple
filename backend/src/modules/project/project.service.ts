@@ -3,6 +3,11 @@ import { newId } from '@atoms/shared';
 import { PrismaService } from '../../infra/db/prisma.service';
 import { ApiError } from '../../http/api-error';
 import type { SessionUser } from '../auth/session';
+import {
+  DEFAULT_DESIGN_SKILL_ID,
+  normalizeDesignSkillId,
+  parseDesignSkillIdInput,
+} from './design-skill';
 
 @Injectable()
 export class ProjectService {
@@ -21,13 +26,18 @@ export class ProjectService {
         updatedAt: p.updatedAt.toISOString(),
         previewReady: Boolean(p.previewRevisionId),
         liveStatus: p.liveStatus,
+        designSkillId: normalizeDesignSkillId(p.designSkillId),
       })),
     };
   }
 
-  async create(user: SessionUser, brief: string) {
+  async create(user: SessionUser, brief: string, designSkillIdRaw?: unknown) {
     if (user.role === 'viewer') {
       throw new ApiError('FORBIDDEN', 'Editors only');
+    }
+    const parsed = parseDesignSkillIdInput(designSkillIdRaw);
+    if (!parsed.ok) {
+      throw new ApiError('BAD_REQUEST', 'Invalid designSkillId');
     }
     const id = newId();
     const slug = id.slice(0, 10).toLowerCase();
@@ -38,13 +48,18 @@ export class ProjectService {
         workspaceId: user.workspaceId,
         name,
         briefText: brief.trim() || null,
+        designSkillId: parsed.value,
         liveSlug: slug,
       },
     });
     return { projectId: project.id };
   }
 
-  async rename(user: SessionUser, projectId: string, name: string) {
+  async update(
+    user: SessionUser,
+    projectId: string,
+    body: { name?: string; designSkillId?: unknown },
+  ) {
     if (user.role === 'viewer') {
       throw new ApiError('FORBIDDEN', 'Editors only');
     }
@@ -52,9 +67,33 @@ export class ProjectService {
       where: { id: projectId, workspaceId: user.workspaceId },
     });
     if (!project) throw new ApiError('NOT_FOUND', 'Project not found');
+
+    const data: { name?: string; designSkillId?: string } = {};
+    if (body.name !== undefined) {
+      data.name = body.name.trim().slice(0, 80) || project.name;
+    }
+    if (body.designSkillId !== undefined) {
+      const parsed = parseDesignSkillIdInput(body.designSkillId);
+      if (!parsed.ok) {
+        throw new ApiError('BAD_REQUEST', 'Invalid designSkillId');
+      }
+      data.designSkillId = parsed.value;
+    }
+    if (!Object.keys(data).length) {
+      return {
+        project: {
+          id: project.id,
+          name: project.name,
+          kind: project.kind,
+          briefText: project.briefText,
+          designSkillId: normalizeDesignSkillId(project.designSkillId),
+        },
+      };
+    }
+
     const updated = await this.prisma.project.update({
       where: { id: projectId },
-      data: { name: name.trim().slice(0, 80) || project.name },
+      data,
     });
     return {
       project: {
@@ -62,6 +101,9 @@ export class ProjectService {
         name: updated.name,
         kind: updated.kind,
         briefText: updated.briefText,
+        designSkillId: normalizeDesignSkillId(
+          updated.designSkillId ?? DEFAULT_DESIGN_SKILL_ID,
+        ),
       },
     };
   }

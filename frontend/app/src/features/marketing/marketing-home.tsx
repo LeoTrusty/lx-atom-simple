@@ -1,5 +1,9 @@
 import { Accordion, AccordionItem } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
+import {
+  DESIGN_SKILL_CATALOG,
+  getDesignSkill,
+} from "@/features/design-skill/catalog";
 import Image from "next/image";
 import Link from "next/link";
 import { HeroPrompt } from "./hero-prompt";
@@ -15,52 +19,46 @@ const valuePoints = [
   },
   {
     title: "同一工作台",
-    body: "营销只带你进门；生成、登录与项目仍在既有创作流程里。",
+    body: "首页提交后直达 Studio；可切换历史会话与视觉策略。",
   },
 ];
 
-const showcases = [
-  {
-    title: "示例 · 品牌介绍 + 行动页",
-    src: "/marketing/showcase-brand.png",
-    alt: "品牌落地页示意预览",
-  },
-  {
-    title: "示例 · 活动报名说明站",
-    src: "/marketing/showcase-event.png",
-    alt: "活动报名页示意预览",
-  },
-  {
-    title: "示例 · 产品卖点多页",
-    src: "/marketing/showcase-product.png",
-    alt: "产品卖点页示意预览",
-  },
-  {
-    title: "示例 · 工作室作品集骨架",
-    src: "/marketing/showcase-portfolio.png",
-    alt: "作品集站点示意预览",
-  },
-];
+/** Curated TypeUI skills for marketing grid (from docs/notes/typeui-skill.md). */
+const SHOWCASE_SKILL_IDS = [
+  "clean",
+  "cafe",
+  "bento",
+  "editorial",
+  "neobrutalism",
+  "glassmorphism",
+  "minimal",
+  "vibrant",
+] as const;
+
+const skillShowcases = SHOWCASE_SKILL_IDS.map((id) => getDesignSkill(id));
 
 const faqs = [
   {
-    q: "首页会直接帮我生成网站吗？",
-    a: "不会。首页只收集想法；真正的创建与生成发生在工作台 /home。",
+    q: "首页会直接生成网站吗？",
+    a: "会。填好想法并选择视觉策略后，登录态下会创建会话并跳进 Studio 预览。",
   },
   {
     q: "没登录能点「开始生成」吗？",
-    a: "可以带着 brief 进入工作台；生成时若未登录，会提示你先登录。",
+    a: "会先带你去登录；登录后请再从首页提交一次（brief 会尽量保留）。",
   },
   {
-    q: "有模板市场或发现页吗？",
-    a: "本期没有。顶栏只保留关于、工作台与登录，避免假入口。",
+    q: "有模板市场吗？和「全部案例」有什么区别？",
+    a: "没有自建模板市场或站内发现页。顶栏「全部案例」链到 TypeUI 公开风格示意；真正开站时在输入框左下角选视觉策略，由 Agent 按策略生成你的站点。",
   },
 ];
 
 export function MarketingHome() {
   return (
     <div>
-      <section className="relative isolate min-h-[min(92vh,880px)] overflow-hidden">
+      <section
+        id="create"
+        className="relative isolate min-h-[min(92vh,880px)] overflow-hidden"
+      >
         <Image
           src="/marketing/marketing-hero.png"
           alt=""
@@ -87,7 +85,7 @@ export function MarketingHome() {
           <p className="mt-4 max-w-xl text-lg text-stone-700">
             用一句话说明给谁、提供什么、访客下一步——进入工作台继续创作与发布。
           </p>
-          <div className="mt-8 max-w-xl rounded-xl border border-stone-200/80 bg-[#f6f3ee]/80 p-4 shadow-sm backdrop-blur-sm md:p-5">
+          <div className="mt-8 max-w-xl">
             <HeroPrompt />
           </div>
         </div>
@@ -109,21 +107,37 @@ export function MarketingHome() {
       <section className="mx-auto max-w-5xl px-4 py-14 md:px-6">
         <h2 className="font-display text-2xl text-stone-900">能构建什么</h2>
         <p className="mt-2 max-w-2xl text-stone-600">
-          示意预览：落地页、活动站、产品说明、作品集骨架。不是访客已发布的生产域。
+          示例视觉策略（共 {DESIGN_SKILL_CATALOG.length}{" "}
+          套可选）。开站时在输入框左下角选风格；预览图为风格示意，不是你的已发布站点。
         </p>
-        <ul className="mt-8 grid gap-6 sm:grid-cols-2">
-          {showcases.map((item) => (
-            <li key={item.title} className="overflow-hidden rounded-xl border border-stone-200 bg-white/70">
-              <div className="relative aspect-[4/3] bg-stone-100">
-                <Image
-                  src={item.src}
-                  alt={item.alt}
-                  fill
-                  sizes="(max-width: 640px) 100vw, 40vw"
-                  className="object-cover"
-                />
-              </div>
-              <p className="px-4 py-3 text-sm text-stone-700">{item.title}</p>
+        <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {skillShowcases.map((skill) => (
+            <li
+              key={skill.id}
+              className="overflow-hidden rounded-xl border border-stone-200 bg-white/70"
+            >
+              <a
+                href={skill.previewUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="block transition-opacity hover:opacity-95"
+              >
+                <div className="aspect-[16/10] bg-stone-100">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={skill.imageUrl}
+                    alt={`${skill.name} 风格示意`}
+                    loading="lazy"
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <div className="px-3 py-2.5">
+                  <p className="text-sm font-medium text-stone-800">
+                    {skill.name}
+                  </p>
+                  <p className="text-[11px] text-stone-500">效果预览 ↗</p>
+                </div>
+              </a>
             </li>
           ))}
         </ul>
@@ -162,11 +176,11 @@ export function MarketingHome() {
                 准备好了就进工作台
               </h2>
               <p className="mt-2 max-w-xl text-stone-600">
-                已有账号可直接打开创作页；也可以先从上方 Hero 带上 brief。
+                从上方选好视觉策略并写下 brief，登录后直接进入 Studio。
               </p>
               <div className="mt-6">
                 <Button asChild size="lg">
-                  <Link href="/home">打开工作台</Link>
+                  <Link href="/#create">回到输入框</Link>
                 </Button>
               </div>
             </div>

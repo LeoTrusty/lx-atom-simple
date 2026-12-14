@@ -4,6 +4,7 @@ import { PrismaService } from '../../infra/db/prisma.service';
 import type { Env } from '../../config/env';
 import type { SessionUser } from '../auth/session';
 import { WorkspaceService } from '../workspace/workspace.service';
+import { normalizeDesignSkillId } from '../project/design-skill';
 
 /** In-process loader-join — read-only across modules. */
 @Injectable()
@@ -45,12 +46,12 @@ export class StudioService {
       : ('none' as const);
     // Beachhead: openable App hosting paths (blob stub / S3). CDN subdomain later.
     const previewUrl = project.previewRevisionId
-      ? `${apiBase}/hosting/preview/${project.previewRevisionId}?path=index.html`
+      ? `${apiBase}/hosting/preview/${project.previewRevisionId}/index.html`
       : null;
 
     const publicUrl =
       project.liveStatus === 'public'
-        ? `${apiBase}/hosting/live/${project.liveSlug}?path=index.html`
+        ? `${apiBase}/hosting/live/${project.liveSlug}/index.html`
         : null;
 
     const hasUnpublishedChanges =
@@ -64,6 +65,7 @@ export class StudioService {
         name: project.name,
         kind: project.kind,
         briefText: project.briefText,
+        designSkillId: normalizeDesignSkillId(project.designSkillId),
       },
       membership: { role: membership.role },
       currentTask: idleOrLast

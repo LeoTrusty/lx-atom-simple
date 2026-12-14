@@ -25,17 +25,17 @@ export class ProjectController {
   @Post('workspaces/current/projects')
   create(
     @CurrentUser() user: SessionUser,
-    @Body() body: { brief?: string },
+    @Body() body: { brief?: string; designSkillId?: string },
   ) {
-    return this.projects.create(user, body.brief ?? '');
+    return this.projects.create(user, body.brief ?? '', body.designSkillId);
   }
 
   @Patch('projects/:id')
-  rename(
+  update(
     @CurrentUser() user: SessionUser,
     @Param('id') id: string,
-    @Body() body: { name?: string },
+    @Body() body: { name?: string; designSkillId?: string },
   ) {
-    return this.projects.rename(user, id, body.name ?? '');
+    return this.projects.update(user, id, body);
   }
 }

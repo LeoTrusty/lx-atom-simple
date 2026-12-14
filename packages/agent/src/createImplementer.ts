@@ -9,6 +9,7 @@ import type { ImplementerInput, ImplementerResult } from "./types";
 import { SYSTEM_POLICY } from "./policy/system";
 import { checkpointerKey } from "./checkpointer";
 import { createChatModel } from "./model";
+import { buildSystemPromptWithDesignSkill } from "./skills/loadSkill";
 
 /** Exported for Worker startup assert / unit tests. */
 export const IMPLEMENTER_EXCLUDED_TOOLS = [
@@ -53,9 +54,13 @@ export async function createImplementer(
   }
 
   const checkpointer = new MemorySaver();
+  const systemPrompt = buildSystemPromptWithDesignSkill(
+    SYSTEM_POLICY,
+    input.designSkillId,
+  );
   const agent = createDeepAgent({
     model,
-    systemPrompt: SYSTEM_POLICY,
+    systemPrompt,
     backend: new FilesystemBackend({
       rootDir: input.taskRoot,
       virtualMode: true,

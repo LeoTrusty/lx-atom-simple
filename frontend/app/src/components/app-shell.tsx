@@ -19,7 +19,7 @@ export function AppShell({
             Atoms
           </Link>
           <Link
-            href="/home"
+            href="/p"
             className="text-sm text-stone-600 underline-offset-2 hover:underline"
           >
             工作台

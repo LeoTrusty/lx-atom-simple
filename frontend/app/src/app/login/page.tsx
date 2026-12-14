@@ -15,6 +15,7 @@ function LoginInner() {
   const search = useSearchParams();
   const router = useRouter();
   const token = search.get("token");
+  const nextPath = safeNextPath(search.get("next"));
 
   useEffect(() => {
     if (!token) return;
@@ -23,7 +24,7 @@ function LoginInner() {
       setPending(true);
       try {
         await api.consumeMagicLink(token);
-        if (!cancelled) router.replace("/");
+        if (!cancelled) router.replace(nextPath);
       } catch {
         if (!cancelled) setError("魔法链无效或已过期，请重发。");
       } finally {
@@ -33,7 +34,7 @@ function LoginInner() {
     return () => {
       cancelled = true;
     };
-  }, [token, router]);
+  }, [token, router, nextPath]);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -79,8 +80,11 @@ function LoginInner() {
         {stubUrl ? (
           <p className="break-all rounded-md bg-stone-100 p-3 text-xs text-stone-700">
             stub:{" "}
-            <a className="text-teal-800 underline" href={stubUrl}>
-              {stubUrl}
+            <a
+              className="text-teal-800 underline"
+              href={withNextParam(stubUrl, nextPath)}
+            >
+              {withNextParam(stubUrl, nextPath)}
             </a>
           </p>
         ) : null}
@@ -95,6 +99,23 @@ function LoginInner() {
       </motion.form>
     </main>
   );
+}
+
+/** Only allow same-origin relative paths (open-redirect safe). */
+function safeNextPath(raw: string | null): string {
+  if (!raw || !raw.startsWith("/") || raw.startsWith("//")) return "/";
+  return raw;
+}
+
+function withNextParam(stubUrl: string, next: string): string {
+  if (!next || next === "/") return stubUrl;
+  try {
+    const u = new URL(stubUrl, "http://localhost");
+    u.searchParams.set("next", next);
+    return u.pathname + u.search;
+  } catch {
+    return stubUrl;
+  }
 }
 
 export default function LoginPage() {

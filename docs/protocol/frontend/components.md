@@ -15,6 +15,7 @@
 | `Accordion` / `AccordionItem` | `ui/accordion.tsx` | 原生 `details`/`summary`；`title`、`defaultOpen` | 已落地 |
 | `Avatar` / `AvatarImage` / `AvatarFallback` | `ui/avatar.tsx` | Radix Avatar；聊天头像等 | 已落地 |
 | `ResizablePanelGroup` / `ResizablePanel` / `ResizableHandle` | `ui/resizable.tsx` | `react-resizable-panels` v2（PanelGroup/Panel/PanelResizeHandle）；与 React 19.0 兼容 | 已落地 |
+| `Dialog` / `DialogContent` / `DialogHeader` / `DialogTitle` / … | `ui/dialog.tsx` | Radix Dialog；选盘/确认等模态 | 已落地 |
 
 ### 允许按需补齐（同族、同目录）
 
@@ -23,7 +24,7 @@
 | 候选 | 典型用途 |
 |------|----------|
 | `Input` | 单行输入 |
-| `Dialog` / `AlertDialog` | 模态 / 确认（依赖已有 `@radix-ui/react-dialog`） |
+| `AlertDialog` | 破坏性确认 |
 | `Label` | 表单标签 |
 | `Separator` | 分区线 |
 | `Badge` | 状态短标 |

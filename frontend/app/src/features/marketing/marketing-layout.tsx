@@ -9,11 +9,22 @@ export function MarketingLayout({ children }: { children: React.ReactNode }) {
             Atoms
           </Link>
           <nav className="flex items-center gap-4 text-sm text-stone-600">
+            <a
+              href="https://typeui.sh/design-skills"
+              target="_blank"
+              rel="noreferrer"
+              className="hover:text-stone-900"
+            >
+              全部案例
+            </a>
             <Link href="/about" className="hover:text-stone-900">
               关于
             </Link>
-            <Link href="/home" className="hover:text-stone-900">
+            <Link href="/p" className="hover:text-stone-900">
               工作台
+            </Link>
+            <Link href="/#create" className="hover:text-stone-900">
+              开始创作
             </Link>
             <Link
               href="/login"
@@ -32,8 +43,8 @@ export function MarketingLayout({ children }: { children: React.ReactNode }) {
             <Link href="/about" className="hover:text-stone-800">
               关于我们
             </Link>
-            <Link href="/home" className="hover:text-stone-800">
-              进入工作台
+            <Link href="/" className="hover:text-stone-800">
+              开始创作
             </Link>
           </div>
         </div>

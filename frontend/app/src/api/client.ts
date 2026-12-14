@@ -38,7 +38,13 @@ export async function apiFetch<T>(
 }
 
 export type StudioBootstrap = {
-  project: { id: string; name: string; kind: string; briefText: string | null };
+  project: {
+    id: string;
+    name: string;
+    kind: string;
+    briefText: string | null;
+    designSkillId: string;
+  };
   membership: { role: string };
   currentTask: {
     id?: string;
@@ -90,12 +96,29 @@ export const api = {
         updatedAt: string;
         previewReady: boolean;
         liveStatus: string;
+        designSkillId?: string;
       }>;
     }>("/workspaces/current/projects"),
-  projectCreate: (brief: string) =>
+  projectCreate: (brief: string, designSkillId?: string) =>
     apiFetch<{ projectId: string }>("/workspaces/current/projects", {
       method: "POST",
-      body: JSON.stringify({ brief }),
+      body: JSON.stringify({ brief, designSkillId }),
+    }),
+  projectUpdate: (
+    projectId: string,
+    body: { name?: string; designSkillId?: string },
+  ) =>
+    apiFetch<{
+      project: {
+        id: string;
+        name: string;
+        kind: string;
+        briefText: string | null;
+        designSkillId: string;
+      };
+    }>(`/projects/${projectId}`, {
+      method: "PATCH",
+      body: JSON.stringify(body),
     }),
   studioBootstrap: (projectId: string) =>
     apiFetch<StudioBootstrap>(`/projects/${projectId}/studio`),

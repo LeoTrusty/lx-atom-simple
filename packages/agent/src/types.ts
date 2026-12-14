@@ -11,6 +11,8 @@ export interface ImplementerInput {
   projectId: string;
   taskRoot: string;
   briefOrMessage: string;
+  /** Project-level TypeUI design skill id; null/unknown → clean. */
+  designSkillId?: string | null;
   provider: ModelProvider;
   keys?: ModelKeys;
   /** Optional fan-out while the agent runs (token / tool progress). */
