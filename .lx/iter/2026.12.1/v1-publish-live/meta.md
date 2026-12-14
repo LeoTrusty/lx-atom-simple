@@ -7,7 +7,7 @@
 | type | `iterate`（脚手架已在；补齐 C1–C3 可运行闭环） |
 | secondary | align 已完成（design `*.aligned.md`）；本列只 Spec |
 | product inputs | `${prd_root}/slices/2026/v1-publish-live/README.md` · `handoff.md` · `rules/features.md` · `design/{frontend,backend,agent}.md` + `*.aligned.md` |
-| autonomy | Build 已跑；stop after Build → `lx-verify`；`auto_ship: forbidden` |
+| autonomy | Build 已跑；stop after Build → `lx-verify`；auto_ship: forbidden |
 | blast_radius | multi-package：`frontend/app` · `backend` · `packages/agent` · `packages/shared` |
 
 ## OOS（本 change 具名）

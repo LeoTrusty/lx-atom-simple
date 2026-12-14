@@ -1,8 +1,16 @@
 "use client";
 
 import Link from "next/link";
+import { cn } from "@/lib/utils";
 
-export function AppShell({ children }: { children: React.ReactNode }) {
+export function AppShell({
+  children,
+  width = "constrained",
+}: {
+  children: React.ReactNode;
+  /** Studio 用 fluid 破 max-w-6xl；/home 等保持 constrained */
+  width?: "constrained" | "fluid";
+}) {
   return (
     <div className="min-h-screen bg-[radial-gradient(900px_480px_at_0%_-10%,#d9efe9,transparent),#f6f3ee] text-stone-900">
       <header className="sticky top-0 z-10 flex items-center justify-between border-b border-stone-200/80 bg-[#f6f3ee]/90 px-4 py-3 backdrop-blur md:px-6">
@@ -19,7 +27,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
         <div className="text-sm text-stone-500">内测工作区</div>
       </header>
-      <div className="mx-auto w-full max-w-6xl px-4 py-6 md:px-6">{children}</div>
+      <div
+        className={cn(
+          "w-full px-4 py-6 md:px-6",
+          width === "constrained" ? "mx-auto max-w-6xl" : "mx-auto max-w-[100vw]",
+        )}
+      >
+        {children}
+      </div>
     </div>
   );
 }

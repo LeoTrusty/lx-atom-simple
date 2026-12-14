@@ -13,6 +13,8 @@
 | `Button` | `ui/button.tsx` | `variant`: `default` \| `outline` \| `ghost`；`size`: `default` \| `sm` \| `lg`；`asChild`（Radix Slot） | 已落地 |
 | `Textarea` | `ui/textarea.tsx` | 标准 textarea props；聚焦 ring | 已落地 |
 | `Accordion` / `AccordionItem` | `ui/accordion.tsx` | 原生 `details`/`summary`；`title`、`defaultOpen` | 已落地 |
+| `Avatar` / `AvatarImage` / `AvatarFallback` | `ui/avatar.tsx` | Radix Avatar；聊天头像等 | 已落地 |
+| `ResizablePanelGroup` / `ResizablePanel` / `ResizableHandle` | `ui/resizable.tsx` | `react-resizable-panels` v2（PanelGroup/Panel/PanelResizeHandle）；与 React 19.0 兼容 | 已落地 |
 
 ### 允许按需补齐（同族、同目录）
 

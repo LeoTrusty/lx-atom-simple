@@ -7,7 +7,7 @@
 | type | `iterate`（同仓加品牌门面；创作页迁路由） |
 | secondary | align 已完成（`design/frontend.aligned.md`）；本列只 Spec |
 | product inputs | `${prd_root}/slices/2026/v4-marketing-home/README.md` · `handoff.md` · `rules/features.md` · `design/frontend.md` + `frontend.aligned.md` |
-| autonomy | stop-after **Spec**；下一入口 `lx-build`；`auto_ship: forbidden` |
+| autonomy | stop-after **Spec**（已续 Build）；下一入口 `lx-verify`；auto_ship: forbidden |
 | blast_radius | primarily `frontend/app`（TW 升级可能触 layout/globals；**不**改 backend/agent） |
 
 ## OOS（本 change 具名）
@@ -26,4 +26,5 @@
 - retry cap: 2（Build 阶段）  
 - irreversible: 无公网 publish；路由根路径职责变更属**可逆部署**但仍须回归 `/home`  
 - evidence class: local  
-- `auto_ship: forbidden`  
+- auto_ship: forbidden  
+
