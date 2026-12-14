@@ -1,4 +1,4 @@
-# atoms-demo · 框架验证说明（兼产品实现取舍）
+# lx-atom-simple · 框架验证说明（兼产品实现取舍）
 
 **status:** `notes`（unmanaged，非协议面）  
 **日期:** 2026-12-14  
@@ -32,7 +32,7 @@ cn-design-skills（蒸馏产物 / 上游积木）
         ↓ 二次开发
 lx-ai-dev（快发外围：commands · .lx 迭代 · config 钩子 · periphery）
         ↓ 本仓试验
-atoms-demo（explore → .lx/iter → 可演示竖切）
+lx-atom-simple（explore → .lx/iter → 可演示竖切）
 ```
 
 | 组件 | 路径 / 说明 |
