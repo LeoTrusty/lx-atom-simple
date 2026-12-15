@@ -63,7 +63,7 @@ prd/slices + design(+aligned) →  产品边界与 handoff（unmanaged prd）
 | `atoms-like-builder` | 对标建站器景观 |
 | `v1-publish-live-stack` | 栈与目录选型（纪要进 `docs/notes/…技术栈与目录.md`） |
 | `workbench-chat-preview` | Studio Chat/Preview 面 |
-| `studio-workspace-ide` | 工程工作区（**未**升格正式 slice；仅笔记） |
+| `studio-workspace-ide` | 工程工作区：**未做与路线图**（见 [`studio-workspace-ide-backlog.md`](./studio-workspace-ide-backlog.md)；**未**升格正式 slice） |
 | `official-site-design-theme` | 官网主题景观（喂 v4） |
 
 **Iter `2026.12.1` 已开 change（本仓）：**
@@ -166,7 +166,7 @@ App (Next) ──REST/SSE──► API (Nest)
 |----|----|
 | 欠 verify | 全链 e2e、SSE 客户端稳定性、H1 行为证据 |
 | 欠托管观感 | CDN/公网 OSS 直出、站点图片管线 |
-| 有意不做 | C4、密钥、点选、额度、工程 IDE 树（见 `studio-workspace-ide-未做.md`） |
+| 有意不做 | C4、密钥、点选、额度、工程 IDE 树（未做与路线图：[`studio-workspace-ide-backlog.md`](./studio-workspace-ide-backlog.md)） |
 | 文档漂移 | 技术栈笔记仍可能写 SKIP LOCKED |
 
 ---
@@ -203,7 +203,7 @@ App (Next) ──REST/SSE──► API (Nest)
 |----|----|-----|
 | P1 | CDN/OSS 读路径、图片最小集、skill 打磨 | v1 可 verify 之后 |
 | P2 | v2 Inbox · v3 信任面 · v4 剩余页 | H1 未证伪；密钥场景才强制 v3 |
-| P3 | `studio-workspace-ide` 升格 | 正式 slice + handoff 后再开 |
+| P3 | `studio-workspace-ide` 升格 | 先按 [`studio-workspace-ide-backlog.md`](./studio-workspace-ide-backlog.md)（未做与路线图）；正式 slice + handoff 后再开 |
 | P4 | 自定义域 / Git / Stripe… | 总框触发计数，禁对标膨胀 |
 
 **不建议：** 框架 F0 未做完就同时开 Inbox + 密钥库 + IDE；或把 Agent 做成「操作系统」叙事。
@@ -232,6 +232,6 @@ App (Next) ──REST/SSE──► API (Nest)
 | `docs/notes/lv-ai-dev-框架改善-agent-design.md` | 框架摩擦与待验实验 |
 | `docs/notes/v1-publish-live-技术栈与目录.md` | 产品选型纪要 |
 | `docs/notes/input_simple.md` | 开站 brief /「改一刀」可粘贴样例 |
-| `docs/notes/studio-workspace-ide-未做.md` | 工程工作区（非正式 slice） |
+| [`docs/notes/studio-workspace-ide-backlog.md`](./studio-workspace-ide-backlog.md) | 工程工作区 **未做与路线图**（非正式 slice；能力边界 / 未做清单 / 实现顺序） |
 | `prd/slices/2026/v1-publish-live/` | 载体第一期能力 |
 | `docker/README.md` | 单机部署 |

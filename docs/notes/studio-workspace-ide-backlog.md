@@ -1,6 +1,8 @@
-# 专业版工程工作区 · 未做清单
+# 专业版工程工作区 · 未做与路线图
 
+**文件:** `docs/notes/studio-workspace-ide-backlog.md`  
 **status:** `notes`（unmanaged，非协议面 / 非正式 slice）  
+**性质:** **未做清单 + 路线图**（非已验收能力；对照见 [`framework-validation-and-product-tradeoffs.md`](./framework-validation-and-product-tradeoffs.md) §1.2 / §4 P3）  
 **工作名 / 候选 slice-id:** `studio-workspace-ide`（或后续 `vN-module-workspace`）  
 **依据:** `.steward/explore/out/studio-workspace-ide/` · deepseek-harness 对照 · 本机 Studio `/p/:projectId`  
 **结构参照:** `prd/slices/2026/v2-visitor-submit` · `prd/slices/2026/v3-trust-floor`（能力清单 / 空错拒 / 具名不做 / 实现顺序）
